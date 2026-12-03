@@ -161,26 +161,39 @@ def fetch_eurostat(s):
     for sz in reversed(sizes):
         strides.insert(0, acc)
         acc *= sz
-    base = 0
+    # combinaciones posibles: para cada dimensión con varios valores, los candidatos de `elegir`
+    opciones = [[(None, 0)]]
     for i, (dim, sz) in enumerate(zip(ids, sizes)):
-        if dim == "time":
+        if dim == "time" or sz == 1:
             continue
         indice = d["dimension"][dim]["category"]["index"]
-        if sz == 1:
-            continue
         candidatos = [c for c in elegir.get(dim, []) if c in indice]
         if not candidatos:
             raise RuntimeError(f"El filtro deja varios valores en la dimensión '{dim}': {sorted(indice)[:8]}")
-        base += indice[candidatos[0]] * strides[i]
+        opciones = [o + [(c, indice[c] * strides[i])] for o in opciones for c in candidatos]
     ti = ids.index("time")
     vals = d.get("value", {})
-    out = []
-    for periodo, pos in d["dimension"]["time"]["category"]["index"].items():
-        k = base + pos * strides[ti]
-        v = vals.get(str(k)) if isinstance(vals, dict) else (vals[k] if k < len(vals) else None)
-        if v is not None:
-            out.append((norm_date(periodo), float(v)))
-    return out
+    tiempos = d["dimension"]["time"]["category"]["index"].items()
+
+    def serie(base):
+        out = []
+        for periodo, pos in tiempos:
+            k = base + pos * strides[ti]
+            v = vals.get(str(k)) if isinstance(vals, dict) else (vals[k] if k < len(vals) else None)
+            if v is not None:
+                out.append((norm_date(periodo), float(v)))
+        return out
+
+    # entre los candidatos, la serie con el dato más reciente (a igualdad, el primero de la lista)
+    mejor, mejor_ult, mejor_cod = [], "", None
+    for o in opciones:
+        datos = serie(sum(off for _, off in o))
+        ult = max((f for f, _ in datos), default="")
+        if ult > mejor_ult:
+            mejor, mejor_ult, mejor_cod = datos, ult, [c for c, _ in o if c]
+    if mejor_cod:
+        s["clave_usada"] = ",".join(mejor_cod)
+    return mejor
 
 
 FUENTES = {"FRED": fetch_fred, "BCE": fetch_bce, "EUROSTAT": fetch_eurostat, "OECD": fetch_oecd}
