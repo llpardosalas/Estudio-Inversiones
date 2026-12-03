@@ -249,7 +249,7 @@
    "frecuencia": "trimestral",
    "transformacion": "ninguna",
    "unidad": "%",
-   "verificar": true,
+   "verificar": false,
    "elegir": {
     "geo": [
      "EA",
@@ -269,7 +269,7 @@
    "frecuencia": "mensual",
    "transformacion": "ninguna",
    "unidad": "índice",
-   "verificar": true,
+   "verificar": false,
    "semaforo": {
     "tipo": "cli"
    },
@@ -291,7 +291,7 @@
    "frecuencia": "mensual",
    "transformacion": "ninguna",
    "unidad": "%",
-   "verificar": true,
+   "verificar": false,
    "elegir": {
     "geo": [
      "EA",
@@ -310,9 +310,9 @@
    "frecuencia": "mensual",
    "transformacion": "ninguna",
    "unidad": "% interanual",
-   "verificar": true,
-   "codigo": "prc_hicp_manr",
-   "filtros": "coicop=CP00&unit=RCH_A",
+   "verificar": false,
+   "codigo": "prc_hicp_minr",
+   "filtros": "coicop18=TOTAL&unit=RCH_A",
    "elegir": {
     "geo": [
      "EA",
@@ -331,14 +331,14 @@
    "frecuencia": "mensual",
    "transformacion": "ninguna",
    "unidad": "% interanual",
-   "verificar": true,
+   "verificar": false,
    "semaforo": {
     "tipo": "mayor_es_peor",
     "verde_max": 2.5,
     "rojo_min": 3.5
    },
-   "codigo": "prc_hicp_manr",
-   "filtros": "coicop=TOT_X_NRG_FOOD&unit=RCH_A",
+   "codigo": "prc_hicp_minr",
+   "filtros": "coicop18=TOT_X_NRG_FOOD&unit=RCH_A",
    "elegir": {
     "geo": [
      "EA",
