@@ -245,27 +245,40 @@
    "region": "EA",
    "fuente": "EUROSTAT",
    "codigo": "namq_10_gdp",
-   "filtros": "geo=EA20&unit=CLV_PCH_PRE&na_item=B1GQ&s_adj=SCA",
+   "filtros": "unit=CLV_PCH_PRE&na_item=B1GQ&s_adj=SCA",
    "frecuencia": "trimestral",
    "transformacion": "ninguna",
    "unidad": "%",
-   "verificar": true
+   "verificar": true,
+   "elegir": {
+    "geo": [
+     "EA",
+     "EA21",
+     "EA20",
+     "EA19"
+    ]
+   }
   },
   {
    "id": "ea_cli",
-   "nombre": "Indicador adelantado OCDE zona euro",
+   "nombre": "Indicador adelantado OCDE Europa (4 grandes)",
    "bloque": 1,
    "region": "EA",
    "fuente": "OECD",
    "codigo": "OECD.SDD.STES,DSD_STES@DF_CLI",
-   "clave": "EA20.M.LI.IX._Z.AA.IX._Z.H",
    "frecuencia": "mensual",
    "transformacion": "ninguna",
    "unidad": "índice",
    "verificar": true,
    "semaforo": {
     "tipo": "cli"
-   }
+   },
+   "claves": [
+    "G4E.M.LI.IX._Z.AA.IX._Z.H",
+    "EA20.M.LI.IX._Z.AA.IX._Z.H",
+    "OECDE.M.LI.IX._Z.AA.IX._Z.H"
+   ],
+   "como_leerlo": "La OCDE no calcula este indicador para la zona euro: se usa el de las cuatro grandes economías europeas (Alemania, Francia, Italia y Reino Unido). Por encima de 100 crecen por encima de su tendencia; lo importante es la dirección."
   },
   {
    "id": "ea_unrate",
@@ -274,33 +287,47 @@
    "region": "EA",
    "fuente": "EUROSTAT",
    "codigo": "une_rt_m",
-   "filtros": "geo=EA20&sex=T&age=TOTAL&unit=PC_ACT&s_adj=SA",
+   "filtros": "sex=T&age=TOTAL&unit=PC_ACT&s_adj=SA",
    "frecuencia": "mensual",
    "transformacion": "ninguna",
    "unidad": "%",
-   "verificar": true
+   "verificar": true,
+   "elegir": {
+    "geo": [
+     "EA",
+     "EA21",
+     "EA20",
+     "EA19"
+    ]
+   }
   },
   {
    "id": "ea_hicp",
    "nombre": "IPCA general zona euro",
    "bloque": 3,
    "region": "EA",
-   "fuente": "BCE",
-   "flujo": "ICP",
-   "clave": "M.U2.N.000000.4.ANR",
+   "fuente": "EUROSTAT",
    "frecuencia": "mensual",
    "transformacion": "ninguna",
    "unidad": "% interanual",
-   "verificar": true
+   "verificar": true,
+   "codigo": "prc_hicp_manr",
+   "filtros": "coicop=CP00&unit=RCH_A",
+   "elegir": {
+    "geo": [
+     "EA",
+     "EA21",
+     "EA20",
+     "EA19"
+    ]
+   }
   },
   {
    "id": "ea_core_hicp",
    "nombre": "IPCA subyacente zona euro (sin energía ni alimentos)",
    "bloque": 3,
    "region": "EA",
-   "fuente": "BCE",
-   "flujo": "ICP",
-   "clave": "M.U2.N.XEF000.4.ANR",
+   "fuente": "EUROSTAT",
    "frecuencia": "mensual",
    "transformacion": "ninguna",
    "unidad": "% interanual",
@@ -309,6 +336,16 @@
     "tipo": "mayor_es_peor",
     "verde_max": 2.5,
     "rojo_min": 3.5
+   },
+   "codigo": "prc_hicp_manr",
+   "filtros": "coicop=TOT_X_NRG_FOOD&unit=RCH_A",
+   "elegir": {
+    "geo": [
+     "EA",
+     "EA21",
+     "EA20",
+     "EA19"
+    ]
    }
   },
   {

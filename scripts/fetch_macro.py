@@ -132,27 +132,51 @@ def fetch_bce(s):
 
 
 def fetch_oecd(s):
-    url = (f"https://sdmx.oecd.org/public/rest/data/{s['codigo']}/{s['clave']}"
-           f"?startPeriod={START[:7]}&dimensionAtObservation=AllDimensions&format=csvfile")
-    return parse_sdmx_csv(http_get(url))
+    """Prueba las claves en orden (`claves` o `clave`) y usa la primera que devuelva datos."""
+    errores = []
+    for clave in s.get("claves") or [s["clave"]]:
+        url = (f"https://sdmx.oecd.org/public/rest/data/{s['codigo']}/{clave}"
+               f"?startPeriod={START[:7]}&dimensionAtObservation=AllDimensions&format=csvfile")
+        try:
+            datos = parse_sdmx_csv(http_get(url))
+            if datos:
+                s["clave_usada"] = clave
+                return datos
+            errores.append(f"{clave}: vacía")
+        except RuntimeError as e:
+            errores.append(f"{clave}: {e}")
+        time.sleep(1)
+    raise RuntimeError("; ".join(errores))
 
 
 def fetch_eurostat(s):
+    """Eurostat JSON-stat. `elegir` = {dimensión: [códigos por orden de preferencia]} para dimensiones con varios valores."""
     url = (f"https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{s['codigo']}"
            f"?{s['filtros']}&sinceTimePeriod={START[:4]}&format=JSON&lang=EN")
     d = json.loads(http_get(url))
     ids, sizes = d["id"], d["size"]
-    for dim, sz in zip(ids, sizes):
-        if dim != "time" and sz != 1:
-            raise RuntimeError(f"El filtro deja varios valores en la dimensión '{dim}'")
+    elegir = s.get("elegir", {})
+    strides = []
+    acc = 1
+    for sz in reversed(sizes):
+        strides.insert(0, acc)
+        acc *= sz
+    base = 0
+    for i, (dim, sz) in enumerate(zip(ids, sizes)):
+        if dim == "time":
+            continue
+        indice = d["dimension"][dim]["category"]["index"]
+        if sz == 1:
+            continue
+        candidatos = [c for c in elegir.get(dim, []) if c in indice]
+        if not candidatos:
+            raise RuntimeError(f"El filtro deja varios valores en la dimensión '{dim}': {sorted(indice)[:8]}")
+        base += indice[candidatos[0]] * strides[i]
     ti = ids.index("time")
-    stride = 1
-    for sz in sizes[ti + 1:]:
-        stride *= sz
     vals = d.get("value", {})
     out = []
     for periodo, pos in d["dimension"]["time"]["category"]["index"].items():
-        k = pos * stride
+        k = base + pos * strides[ti]
         v = vals.get(str(k)) if isinstance(vals, dict) else (vals[k] if k < len(vals) else None)
         if v is not None:
             out.append((norm_date(periodo), float(v)))
@@ -457,7 +481,12 @@ def main(fetchers=None):
             if not pares:
                 raise RuntimeError("La fuente no devolvió datos")
             crudas[s["id"]] = Serie(pares)
-            estado[s["id"]] = {"estado": "ok"}
+            ultimo = max(p[0] for p in pares)
+            limite = {"diaria": 30, "semanal": 45, "mensual": 200, "trimestral": 300}.get(s.get("frecuencia"), 365)
+            if (date.today() - D(ultimo)).days > limite:
+                estado[s["id"]] = {"estado": "desfasada", "error": f"Último dato {ultimo}: puede que la serie ya no se actualice"}
+            else:
+                estado[s["id"]] = {"estado": "ok"}
             print(f"OK    {s['id']:<18} {len(pares):>6} obs, último {max(p[0] for p in pares)}")
         except Exception as e:  # noqa: BLE001 - una serie caída no debe parar el resto
             prev = leer_anterior(s["id"])
@@ -486,7 +515,7 @@ def main(fetchers=None):
     resumen = []
     for s in cat["series"]:
         sid = s["id"]
-        item = {k: s.get(k) for k in ("id", "nombre", "bloque", "region", "fuente", "codigo", "flujo", "clave",
+        item = {k: s.get(k) for k in ("id", "nombre", "bloque", "region", "fuente", "codigo", "flujo", "clave", "clave_usada",
                                       "frecuencia", "unidad", "como_leerlo", "semaforo", "oculta", "nota")
                 if s.get(k) is not None}
         item["umbrales"] = item.pop("semaforo", None)

@@ -85,7 +85,7 @@
     box.append(el("strong", null, `${d.errores.length} series con problemas`));
     const ul = el("ul");
     d.errores.forEach((e) => {
-      const txt = e.estado === "antiguo" ? "muestra el último dato guardado" : "sin datos";
+      const txt = e.estado === "antiguo" ? "muestra el último dato guardado" : e.estado === "desfasada" ? "datos antiguos" : "sin datos";
       ul.append(el("li", null, `${e.nombre} (${e.id}): ${txt}. ${e.error || ""}`));
     });
     box.append(ul);
@@ -271,7 +271,7 @@
     c.dataset.id = s.id;
     b.append(c);
     const meta = el("div", "var__meta");
-    meta.append(el("span", null, fmtFecha(s.ultimo.fecha, s.frecuencia)), el("span", null, `P${s.percentil_10a} en 10 años${s.estado === "antiguo" ? " · dato antiguo" : ""}`));
+    meta.append(el("span", null, fmtFecha(s.ultimo.fecha, s.frecuencia)), el("span", null, `P${s.percentil_10a} en 10 años${s.estado === "antiguo" || s.estado === "desfasada" ? " · dato antiguo" : ""}`));
     b.append(meta);
     b.addEventListener("click", () => abrirDetalle(s.id));
     return b;
