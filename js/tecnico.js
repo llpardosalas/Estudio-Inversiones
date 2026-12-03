@@ -277,9 +277,15 @@
       lin("#f59e0b", 1.3, pane).setData(puntos(f, m.senal));
       pane++;
     }
+    // reparto de alto: el gráfico de precio se queda con la mayor parte y cada indicador con una porción fija
     try {
       const panes = chart.panes();
-      for (let i = 1; i < panes.length; i++) panes[i].setHeight(110);
+      if (panes.length > 1 && typeof panes[0].setStretchFactor === "function") {
+        panes[0].setStretchFactor(panes.length > 2 ? 3 : 4);
+        for (let i = 1; i < panes.length; i++) panes[i].setStretchFactor(1);
+      } else {
+        for (let i = 1; i < panes.length; i++) panes[i].setHeight(110);
+      }
     } catch (e) { /* versión sin alturas de panel */ }
 
     aplicarPeriodo();
