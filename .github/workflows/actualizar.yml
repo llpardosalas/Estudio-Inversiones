@@ -1,0 +1,51 @@
+name: Actualizar datos y publicar
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # cada día hacia las 06:17 (hora de Madrid en invierno)
+  push:
+    branches: [main]
+  workflow_dispatch:       # botón "Run workflow" para lanzarlo a mano
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Descargar series y calcular indicadores
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: python scripts/fetch_macro.py
+
+      # Los datos no se guardan en el repositorio: se publican directamente con la web.
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  publicar:
+    needs: datos
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

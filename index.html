@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Estudio · Inversiones</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top__row">
+      <h1 class="brand">Estudio <span>· Inversiones</span></h1>
+      <nav class="tabs" id="modulos" aria-label="Módulos">
+        <button class="tab is-active" data-modulo="macro">Macro</button>
+        <button class="tab" data-modulo="diario">Diario</button>
+        <button class="tab" disabled title="Próximamente">Técnico</button>
+        <button class="tab" disabled title="Próximamente">Fundamental</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ================= MÓDULO MACRO ================= -->
+    <section id="modulo-macro">
+      <div class="toolbar">
+        <div class="seg" id="regiones" role="tablist" aria-label="Región">
+          <button class="seg__btn is-active" data-region="US">EE. UU.</button>
+          <button class="seg__btn" data-region="EA">Zona euro</button>
+          <button class="seg__btn" data-region="ES">España</button>
+        </div>
+        <button class="estado" id="estado" type="button">Cargando datos…</button>
+      </div>
+
+      <div id="aviso" class="aviso" hidden></div>
+      <div id="errores" class="errores" hidden></div>
+
+      <div class="grid-top">
+        <article class="card" id="card-regimen">
+          <h2 class="card__title">Régimen macro <span class="muted" id="regimen-region"></span></h2>
+          <p class="regimen__label" id="regimen-label">—</p>
+          <p class="muted small" id="regimen-sub"></p>
+          <div class="chart-box chart-box--quad"><canvas id="regimen-chart"></canvas></div>
+          <p class="muted small" id="regimen-ejes"></p>
+        </article>
+
+        <article class="card" id="card-recesion">
+          <h2 class="card__title">Riesgo de recesión <span class="muted">(EE. UU.)</span></h2>
+          <div class="recesion__score">
+            <span class="score" id="recesion-score">–</span>
+            <span class="nivel" id="recesion-nivel"></span>
+          </div>
+          <ul class="senales" id="recesion-senales"></ul>
+          <p class="muted small">0-1 bajo · 2-3 vigilancia · 4-6 alto. Son señales con falsos positivos históricos, no una predicción.</p>
+        </article>
+      </div>
+
+      <article class="card" id="card-cambios">
+        <h2 class="card__title">Qué ha cambiado <span class="muted">(mayor movimiento frente a su historia, últimos 30 días)</span></h2>
+        <ul class="cambios" id="cambios"></ul>
+      </article>
+
+      <div id="bloques"></div>
+    </section>
+
+    <!-- ================= DIARIO ================= -->
+    <section id="modulo-diario" hidden>
+      <article class="card">
+        <h2 class="card__title">Diario de hipótesis</h2>
+        <p class="muted small">Apunta lo que esperas que pase y con qué confianza. Cuando llegue la fecha, márcalo como acertado o fallado. Con el tiempo verás si tu confianza está bien calibrada. Se guarda solo en este navegador: exporta de vez en cuando.</p>
+        <form id="form-hipotesis" class="form">
+          <label class="form__wide">Hipótesis
+            <textarea name="texto" rows="2" required placeholder="Ej.: El BCE bajará tipos antes de junio"></textarea>
+          </label>
+          <label>Variable relacionada
+            <select name="variable"></select>
+          </label>
+          <label>Revisar el
+            <input type="date" name="revision" required>
+          </label>
+          <label>Confianza
+            <select name="confianza">
+              <option value="50">50 %</option><option value="60">60 %</option>
+              <option value="70" selected>70 %</option><option value="80">80 %</option>
+              <option value="90">90 %</option>
+            </select>
+          </label>
+          <button class="btn btn--primary" type="submit">Añadir</button>
+        </form>
+      </article>
+
+      <article class="card">
+        <h2 class="card__title">Calibración</h2>
+        <div id="calibracion"></div>
+      </article>
+
+      <article class="card">
+        <div class="card__head">
+          <h2 class="card__title">Hipótesis</h2>
+          <div class="acciones">
+            <button class="btn" id="exportar" type="button">Exportar</button>
+            <label class="btn">Importar<input type="file" id="importar" accept="application/json" hidden></label>
+          </div>
+        </div>
+        <ul class="hipotesis" id="lista-hipotesis"></ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Fuentes: FRED (Federal Reserve Bank of St. Louis), BCE, Eurostat y OCDE. Herramienta de estudio personal: no es asesoramiento.
+  </footer>
+
+  <!-- ================= DETALLE ================= -->
+  <dialog id="detalle" class="detalle">
+    <div class="detalle__head">
+      <div>
+        <h2 id="detalle-titulo"></h2>
+        <p class="muted small" id="detalle-fuente"></p>
+      </div>
+      <button class="btn btn--icon" id="detalle-cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <p id="detalle-leer" class="leer"></p>
+    <div class="detalle__controles">
+      <div class="seg" id="periodos">
+        <button class="seg__btn" data-anios="1">1a</button>
+        <button class="seg__btn" data-anios="5">5a</button>
+        <button class="seg__btn is-active" data-anios="10">10a</button>
+        <button class="seg__btn" data-anios="0">Máx.</button>
+      </div>
+      <label class="small">Comparar con
+        <select id="comparar"><option value="">—</option></select>
+      </label>
+    </div>
+    <div class="chart-box chart-box--detalle"><canvas id="detalle-chart"></canvas></div>
+    <p class="muted small" id="detalle-pie"></p>
+  </dialog>
+
+  <script src="js/app.js"></script>
+  <script src="js/diario.js"></script>
+</body>
+</html>
