@@ -134,3 +134,4 @@ select, input, textarea { background: var(--bg); border: 1px solid var(--line); 
   .chart-box--detalle { height: 280px; }
 }
 .form select, .form input, .form textarea { width: 100%; }
+.chart-box[hidden] { display: none; }

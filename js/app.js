@@ -11,7 +11,7 @@
     6: "Crédito, riesgo y condiciones financieras",
     7: "Divisas, materias primas y mercados",
   };
-  const REGIONES = { US: "EE. UU.", EA: "Zona euro", ES: "España" };
+  const REGIONES = { US: "EE. UU.", EA: "Europa (zona euro)", GLOBAL: "Mundo" };
   const COLORES = {
     verde: getVar("--verde"), amarillo: getVar("--amarillo"), rojo: getVar("--rojo"),
     accent: getVar("--accent"), muted: getVar("--muted"), line: getVar("--line"), ink: getVar("--ink"),
@@ -107,7 +107,7 @@
   });
 
   function visibles() {
-    return estado.datos.series.filter((s) => !s.oculta && (s.region === estado.region || s.region === "GLOBAL"));
+    return estado.datos.series.filter((s) => !s.oculta && s.region === estado.region);
   }
 
   function pintarTodo() {
@@ -152,9 +152,10 @@
     const r = estado.datos.regimen[estado.region];
     $("#regimen-region").textContent = `(${REGIONES[estado.region]})`;
     if (chartRegimen) { chartRegimen.destroy(); chartRegimen = null; }
+    $("#regimen-chart").parentElement.hidden = !(r && r.disponible);
     if (!r || !r.disponible) {
       $("#regimen-label").textContent = "No disponible";
-      $("#regimen-sub").textContent = r ? r.motivo : "";
+      $("#regimen-sub").textContent = r ? r.motivo : "El régimen se calcula por zona: mira EE. UU. o Europa.";
       $("#regimen-ejes").textContent = "";
       return;
     }

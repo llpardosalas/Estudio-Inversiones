@@ -1,5 +1,5 @@
 {
- "version": "0.1",
+ "version": "0.2",
  "fecha": "2026-12-03",
  "notas": "Catálogo de series del módulo Macro. 'verificar: true' = clave a confirmar con scripts/verify_series.py antes de construir la interfaz. Umbrales orientativos.",
  "fuentes": {
@@ -37,32 +37,6 @@
    "como_leerlo": "Crecimiento del PIB real respecto al trimestre anterior, anualizado. Dos trimestres negativos seguidos suelen asociarse a recesión, aunque la definición oficial en EE. UU. es más amplia."
   },
   {
-   "id": "ea_gdp",
-   "nombre": "PIB real zona euro (variación trimestral)",
-   "bloque": 1,
-   "region": "EA",
-   "fuente": "EUROSTAT",
-   "codigo": "namq_10_gdp",
-   "filtros": "geo=EA20&unit=CLV_PCH_PRE&na_item=B1GQ&s_adj=SCA",
-   "frecuencia": "trimestral",
-   "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": true
-  },
-  {
-   "id": "es_gdp",
-   "nombre": "PIB real España (variación trimestral)",
-   "bloque": 1,
-   "region": "ES",
-   "fuente": "EUROSTAT",
-   "codigo": "namq_10_gdp",
-   "filtros": "geo=ES&unit=CLV_PCH_PRE&na_item=B1GQ&s_adj=SCA",
-   "frecuencia": "trimestral",
-   "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": true
-  },
-  {
    "id": "us_cli",
    "nombre": "Indicador adelantado OCDE EE. UU.",
    "bloque": 1,
@@ -79,62 +53,6 @@
    "como_leerlo": "Por encima de 100 la economía crece por encima de su tendencia. Lo importante es la dirección: un CLI que baja anticipa desaceleración unos 6-9 meses antes."
   },
   {
-   "id": "ea_cli",
-   "nombre": "Indicador adelantado OCDE zona euro",
-   "bloque": 1,
-   "region": "EA",
-   "fuente": "OECD",
-   "codigo": "OECD.SDD.STES,DSD_STES@DF_CLI",
-   "clave": "EA20.M.LI.IX._Z.AA.IX._Z.H",
-   "frecuencia": "mensual",
-   "transformacion": "ninguna",
-   "unidad": "índice",
-   "verificar": true,
-   "semaforo": {
-    "tipo": "cli"
-   }
-  },
-  {
-   "id": "es_cli",
-   "nombre": "Indicador adelantado OCDE España",
-   "bloque": 1,
-   "region": "ES",
-   "fuente": "OECD",
-   "codigo": "OECD.SDD.STES,DSD_STES@DF_CLI",
-   "clave": "ESP.M.LI.IX._Z.AA.IX._Z.H",
-   "frecuencia": "mensual",
-   "transformacion": "ninguna",
-   "unidad": "índice",
-   "verificar": true,
-   "semaforo": {
-    "tipo": "cli"
-   }
-  },
-  {
-   "id": "us_indpro",
-   "nombre": "Producción industrial EE. UU.",
-   "bloque": 1,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "INDPRO",
-   "frecuencia": "mensual",
-   "transformacion": "yoy",
-   "unidad": "% interanual",
-   "verificar": false
-  },
-  {
-   "id": "us_sentiment",
-   "nombre": "Confianza del consumidor (Michigan)",
-   "bloque": 1,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "UMCSENT",
-   "frecuencia": "mensual",
-   "transformacion": "ninguna",
-   "unidad": "índice",
-   "verificar": false
-  },
-  {
    "id": "us_unrate",
    "nombre": "Tasa de paro EE. UU.",
    "bloque": 2,
@@ -145,32 +63,6 @@
    "transformacion": "ninguna",
    "unidad": "%",
    "verificar": false
-  },
-  {
-   "id": "ea_unrate",
-   "nombre": "Tasa de paro zona euro",
-   "bloque": 2,
-   "region": "EA",
-   "fuente": "EUROSTAT",
-   "codigo": "une_rt_m",
-   "filtros": "geo=EA20&sex=T&age=TOTAL&unit=PC_ACT&s_adj=SA",
-   "frecuencia": "mensual",
-   "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": true
-  },
-  {
-   "id": "es_unrate",
-   "nombre": "Tasa de paro España",
-   "bloque": 2,
-   "region": "ES",
-   "fuente": "EUROSTAT",
-   "codigo": "une_rt_m",
-   "filtros": "geo=ES&sex=T&age=TOTAL&unit=PC_ACT&s_adj=SA",
-   "frecuencia": "mensual",
-   "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": true
   },
   {
    "id": "us_payrolls",
@@ -262,16 +154,131 @@
    "verificar": false
   },
   {
-   "id": "us_breakeven10",
-   "nombre": "Expectativa de inflación 10 años",
-   "bloque": 3,
+   "id": "us_policy_rate",
+   "nombre": "Tipo de la Fed (límite superior)",
+   "bloque": 4,
    "region": "US",
    "fuente": "FRED",
-   "codigo": "T10YIE",
+   "codigo": "DFEDTARU",
    "frecuencia": "diaria",
    "transformacion": "ninguna",
    "unidad": "%",
    "verificar": false
+  },
+  {
+   "id": "us_2y",
+   "nombre": "Bono EE. UU. 2 años",
+   "bloque": 5,
+   "region": "US",
+   "fuente": "FRED",
+   "codigo": "DGS2",
+   "frecuencia": "diaria",
+   "transformacion": "ninguna",
+   "unidad": "%",
+   "verificar": false
+  },
+  {
+   "id": "us_10y",
+   "nombre": "Bono EE. UU. 10 años",
+   "bloque": 5,
+   "region": "US",
+   "fuente": "FRED",
+   "codigo": "DGS10",
+   "frecuencia": "diaria",
+   "transformacion": "ninguna",
+   "unidad": "%",
+   "verificar": false
+  },
+  {
+   "id": "us_10y3m",
+   "nombre": "Pendiente 10a–3m",
+   "bloque": 5,
+   "region": "US",
+   "fuente": "FRED",
+   "codigo": "T10Y3M",
+   "frecuencia": "diaria",
+   "transformacion": "ninguna",
+   "unidad": "puntos",
+   "verificar": false,
+   "semaforo": {
+    "tipo": "menor_es_peor",
+    "verde_min": 0.5,
+    "rojo_max": 0
+   },
+   "como_leerlo": "Negativa = curva invertida, señal clásica de recesión a 6-18 meses vista. Ojo: el momento de más riesgo ha sido a menudo cuando vuelve a positivo tras una inversión larga."
+  },
+  {
+   "id": "us_real10",
+   "nombre": "Tipo real 10 años (TIPS)",
+   "bloque": 4,
+   "region": "US",
+   "fuente": "FRED",
+   "codigo": "DFII10",
+   "frecuencia": "diaria",
+   "transformacion": "ninguna",
+   "unidad": "%",
+   "verificar": false,
+   "como_leerlo": "Coste real del dinero. Subidas fuertes suelen presionar a tecnológicas, oro y cripto."
+  },
+  {
+   "id": "us_nfci",
+   "nombre": "Condiciones financieras (Chicago Fed)",
+   "bloque": 6,
+   "region": "US",
+   "fuente": "FRED",
+   "codigo": "NFCI",
+   "frecuencia": "semanal",
+   "transformacion": "ninguna",
+   "unidad": "índice",
+   "verificar": false,
+   "semaforo": {
+    "tipo": "mayor_es_peor",
+    "verde_max": 0,
+    "rojo_min": 0.5
+   },
+   "como_leerlo": "Negativo = condiciones más laxas que la media histórica; positivo = más restrictivas."
+  },
+  {
+   "id": "ea_gdp",
+   "nombre": "PIB real zona euro (variación trimestral)",
+   "bloque": 1,
+   "region": "EA",
+   "fuente": "EUROSTAT",
+   "codigo": "namq_10_gdp",
+   "filtros": "geo=EA20&unit=CLV_PCH_PRE&na_item=B1GQ&s_adj=SCA",
+   "frecuencia": "trimestral",
+   "transformacion": "ninguna",
+   "unidad": "%",
+   "verificar": true
+  },
+  {
+   "id": "ea_cli",
+   "nombre": "Indicador adelantado OCDE zona euro",
+   "bloque": 1,
+   "region": "EA",
+   "fuente": "OECD",
+   "codigo": "OECD.SDD.STES,DSD_STES@DF_CLI",
+   "clave": "EA20.M.LI.IX._Z.AA.IX._Z.H",
+   "frecuencia": "mensual",
+   "transformacion": "ninguna",
+   "unidad": "índice",
+   "verificar": true,
+   "semaforo": {
+    "tipo": "cli"
+   }
+  },
+  {
+   "id": "ea_unrate",
+   "nombre": "Tasa de paro zona euro",
+   "bloque": 2,
+   "region": "EA",
+   "fuente": "EUROSTAT",
+   "codigo": "une_rt_m",
+   "filtros": "geo=EA20&sex=T&age=TOTAL&unit=PC_ACT&s_adj=SA",
+   "frecuencia": "mensual",
+   "transformacion": "ninguna",
+   "unidad": "%",
+   "verificar": true
   },
   {
    "id": "ea_hicp",
@@ -305,31 +312,6 @@
    }
   },
   {
-   "id": "es_hicp",
-   "nombre": "IPCA general España",
-   "bloque": 3,
-   "region": "ES",
-   "fuente": "BCE",
-   "flujo": "ICP",
-   "clave": "M.ES.N.000000.4.ANR",
-   "frecuencia": "mensual",
-   "transformacion": "ninguna",
-   "unidad": "% interanual",
-   "verificar": true
-  },
-  {
-   "id": "us_policy_rate",
-   "nombre": "Tipo de la Fed (límite superior)",
-   "bloque": 4,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "DFEDTARU",
-   "frecuencia": "diaria",
-   "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": false
-  },
-  {
    "id": "ea_policy_rate",
    "nombre": "Facilidad de depósito BCE",
    "bloque": 4,
@@ -343,123 +325,6 @@
    "verificar": true
   },
   {
-   "id": "us_fed_balance",
-   "nombre": "Balance de la Fed",
-   "bloque": 4,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "WALCL",
-   "frecuencia": "semanal",
-   "transformacion": "ninguna",
-   "unidad": "millones USD",
-   "verificar": false,
-   "como_leerlo": "Si crece, la Fed inyecta liquidez (favorable a activos de riesgo y cripto); si baja, la retira."
-  },
-  {
-   "id": "us_m2",
-   "nombre": "Masa monetaria M2 EE. UU.",
-   "bloque": 4,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "M2SL",
-   "frecuencia": "mensual",
-   "transformacion": "yoy",
-   "unidad": "% interanual",
-   "verificar": false
-  },
-  {
-   "id": "ea_m3",
-   "nombre": "Masa monetaria M3 zona euro",
-   "bloque": 4,
-   "region": "EA",
-   "fuente": "BCE",
-   "flujo": "BSI",
-   "clave": "M.U2.Y.V.M30.X.I.U2.2300.Z01.A",
-   "frecuencia": "mensual",
-   "transformacion": "ninguna",
-   "unidad": "% interanual",
-   "verificar": true
-  },
-  {
-   "id": "us_real10",
-   "nombre": "Tipo real 10 años (TIPS)",
-   "bloque": 4,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "DFII10",
-   "frecuencia": "diaria",
-   "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": false,
-   "como_leerlo": "Coste real del dinero. Subidas fuertes suelen presionar a tecnológicas, oro y cripto."
-  },
-  {
-   "id": "us_3m",
-   "nombre": "Letra del Tesoro 3 meses",
-   "bloque": 5,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "DGS3MO",
-   "frecuencia": "diaria",
-   "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": false
-  },
-  {
-   "id": "us_2y",
-   "nombre": "Bono EE. UU. 2 años",
-   "bloque": 5,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "DGS2",
-   "frecuencia": "diaria",
-   "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": false
-  },
-  {
-   "id": "us_10y",
-   "nombre": "Bono EE. UU. 10 años",
-   "bloque": 5,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "DGS10",
-   "frecuencia": "diaria",
-   "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": false
-  },
-  {
-   "id": "us_10y2y",
-   "nombre": "Pendiente 10a–2a",
-   "bloque": 5,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "T10Y2Y",
-   "frecuencia": "diaria",
-   "transformacion": "ninguna",
-   "unidad": "puntos",
-   "verificar": false
-  },
-  {
-   "id": "us_10y3m",
-   "nombre": "Pendiente 10a–3m",
-   "bloque": 5,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "T10Y3M",
-   "frecuencia": "diaria",
-   "transformacion": "ninguna",
-   "unidad": "puntos",
-   "verificar": false,
-   "semaforo": {
-    "tipo": "menor_es_peor",
-    "verde_min": 0.5,
-    "rojo_max": 0
-   },
-   "como_leerlo": "Negativa = curva invertida, señal clásica de recesión a 6-18 meses vista. Ojo: el momento de más riesgo ha sido a menudo cuando vuelve a positivo tras una inversión larga."
-  },
-  {
    "id": "ea_2y",
    "nombre": "Bono zona euro AAA 2 años",
    "bloque": 5,
@@ -470,7 +335,8 @@
    "frecuencia": "diaria",
    "transformacion": "ninguna",
    "unidad": "%",
-   "verificar": true
+   "verificar": true,
+   "oculta": true
   },
   {
    "id": "ea_10y",
@@ -502,47 +368,51 @@
    }
   },
   {
-   "id": "es_10y",
-   "nombre": "Bono España 10 años",
-   "bloque": 5,
-   "region": "ES",
-   "fuente": "BCE",
-   "flujo": "IRS",
-   "clave": "M.ES.L.L40.CI.0000.EUR.N.Z",
+   "id": "g20_cli",
+   "nombre": "Indicador adelantado OCDE G20",
+   "bloque": 1,
+   "region": "GLOBAL",
+   "fuente": "OECD",
+   "codigo": "OECD.SDD.STES,DSD_STES@DF_CLI",
+   "clave": "G20.M.LI.IX._Z.AA.IX._Z.H",
    "frecuencia": "mensual",
    "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": true
-  },
-  {
-   "id": "de_10y",
-   "nombre": "Bono Alemania 10 años",
-   "bloque": 5,
-   "region": "ES",
-   "fuente": "BCE",
-   "flujo": "IRS",
-   "clave": "M.DE.L.L40.CI.0000.EUR.N.Z",
-   "frecuencia": "mensual",
-   "transformacion": "ninguna",
-   "unidad": "%",
+   "unidad": "índice (100 = tendencia)",
    "verificar": true,
-   "oculta": true
+   "semaforo": {
+    "tipo": "cli"
+   },
+   "como_leerlo": "Ciclo de las 20 mayores economías. Por encima de 100 crecen por encima de su tendencia; lo importante es la dirección."
   },
   {
-   "id": "es_risk_premium",
-   "nombre": "Prima de riesgo España",
-   "bloque": 5,
-   "region": "ES",
-   "fuente": "CALCULADA",
-   "formula": "es_10y - de_10y (en pb)",
+   "id": "cn_cli",
+   "nombre": "Indicador adelantado OCDE China",
+   "bloque": 1,
+   "region": "GLOBAL",
+   "fuente": "OECD",
+   "codigo": "OECD.SDD.STES,DSD_STES@DF_CLI",
+   "clave": "CHN.M.LI.IX._Z.AA.IX._Z.H",
    "frecuencia": "mensual",
-   "unidad": "pb",
-   "verificar": false,
+   "transformacion": "ninguna",
+   "unidad": "índice (100 = tendencia)",
+   "verificar": true,
    "semaforo": {
-    "tipo": "mayor_es_peor",
-    "verde_max": 100,
-    "rojo_min": 200
-   }
+    "tipo": "cli"
+   },
+   "como_leerlo": "China es el gran motor de la demanda de materias primas y del comercio mundial."
+  },
+  {
+   "id": "copper",
+   "nombre": "Cobre (precio mundial)",
+   "bloque": 7,
+   "region": "GLOBAL",
+   "fuente": "FRED",
+   "codigo": "PCOPPUSDM",
+   "frecuencia": "mensual",
+   "transformacion": "ninguna",
+   "unidad": "USD/tonelada",
+   "verificar": true,
+   "como_leerlo": "Se usa en construcción e industria de todo el mundo: su precio suele anticipar la actividad global (\"Doctor Cobre\")."
   },
   {
    "id": "us_hy_oas",
@@ -563,18 +433,6 @@
    "como_leerlo": "Prima que exige el mercado por prestar a empresas con peor calificación. Si sube rápido, el mercado de crédito detecta estrés antes que la bolsa."
   },
   {
-   "id": "us_ig_oas",
-   "nombre": "Diferencial investment grade",
-   "bloque": 6,
-   "region": "GLOBAL",
-   "fuente": "FRED",
-   "codigo": "BAMLC0A0CM",
-   "frecuencia": "diaria",
-   "transformacion": "ninguna",
-   "unidad": "%",
-   "verificar": true
-  },
-  {
    "id": "vix",
    "nombre": "VIX (volatilidad S&P 500)",
    "bloque": 6,
@@ -590,36 +448,6 @@
     "verde_max": 20,
     "rojo_min": 30
    }
-  },
-  {
-   "id": "us_nfci",
-   "nombre": "Condiciones financieras (Chicago Fed)",
-   "bloque": 6,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "NFCI",
-   "frecuencia": "semanal",
-   "transformacion": "ninguna",
-   "unidad": "índice",
-   "verificar": false,
-   "semaforo": {
-    "tipo": "mayor_es_peor",
-    "verde_max": 0,
-    "rojo_min": 0.5
-   },
-   "como_leerlo": "Negativo = condiciones más laxas que la media histórica; positivo = más restrictivas."
-  },
-  {
-   "id": "us_stlfsi",
-   "nombre": "Estrés financiero (St. Louis Fed)",
-   "bloque": 6,
-   "region": "US",
-   "fuente": "FRED",
-   "codigo": "STLFSI4",
-   "frecuencia": "semanal",
-   "transformacion": "ninguna",
-   "unidad": "índice",
-   "verificar": false
   },
   {
    "id": "usd_broad",
@@ -669,18 +497,6 @@
    "unidad": "puntos",
    "verificar": false,
    "nota": "FRED solo ofrece unos 10 años de historial"
-  },
-  {
-   "id": "nasdaq",
-   "nombre": "Nasdaq Composite",
-   "bloque": 7,
-   "region": "GLOBAL",
-   "fuente": "FRED",
-   "codigo": "NASDAQCOM",
-   "frecuencia": "diaria",
-   "transformacion": "ninguna",
-   "unidad": "puntos",
-   "verificar": false
   },
   {
    "id": "btc",
@@ -757,5 +573,28 @@
    "2-3": "vigilancia",
    "4-6": "alto"
   }
+ },
+ "reserva": {
+  "nota": "Series descartadas en la versión inicial; se pueden recuperar de docs/estudio-macro.md o del historial de git.",
+  "ids": [
+   "es_gdp",
+   "es_cli",
+   "us_indpro",
+   "us_sentiment",
+   "es_unrate",
+   "us_breakeven10",
+   "es_hicp",
+   "us_fed_balance",
+   "us_m2",
+   "ea_m3",
+   "us_3m",
+   "us_10y2y",
+   "es_10y",
+   "de_10y",
+   "es_risk_premium",
+   "us_ig_oas",
+   "us_stlfsi",
+   "nasdaq"
+  ]
  }
 }

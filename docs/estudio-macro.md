@@ -4,6 +4,8 @@
 > Proyecto: Inversions per tothom · Página de datos y estudio (uso propio)
 > Versión 0.1 · diciembre 2026 · Umbrales orientativos, a revisar tras el primer uso
 
+> **Cambio v0.2 (3/12/2026):** zonas EE. UU., Europa (zona euro) y Mundo; España queda fuera por ahora. Se empieza con los indicadores más influyentes (33 visibles) y se añaden G20 y China (indicador adelantado OCDE) y el cobre. El catálogo vigente es `config/series-macro.json`; las tablas de la sección 4 son el plan completo.
+
 ---
 
 ## 1. Objetivo

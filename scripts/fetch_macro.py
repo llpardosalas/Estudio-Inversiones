@@ -304,7 +304,6 @@ CUADRANTES = {
 REGIMEN_SERIES = {
     "US": ("us_cli", "us_core_cpi", "Indicador adelantado OCDE", "IPC subyacente (ritmo 3m anualizado frente a interanual)"),
     "EA": ("ea_cli", "ea_core_hicp", "Indicador adelantado OCDE", "IPCA subyacente (interanual frente a hace 3 meses)"),
-    "ES": ("es_cli", "es_hicp", "Indicador adelantado OCDE", "IPCA general (interanual frente a hace 3 meses)"),
 }
 
 
@@ -475,8 +474,6 @@ def main(fetchers=None):
             series[s["id"]], extras[s["id"]] = transformar(s, crudas[s["id"]])
 
     # series calculadas
-    if "es_10y" in series and "de_10y" in series:
-        series["es_risk_premium"] = combinar(series["es_10y"], series["de_10y"], lambda a, b: (a - b) * 100)
     if "ea_10y" in series and "ea_2y" in series:
         series["ea_10y2y"] = combinar(series["ea_10y"], series["ea_2y"], lambda a, b: a - b)
     for s in cat["series"]:
@@ -525,7 +522,7 @@ def main(fetchers=None):
         "ok": sum(1 for r in resumen if r["estado"] == "ok"),
         "errores": [{"id": r["id"], "nombre": r["nombre"], "estado": r["estado"], "error": r.get("error")}
                     for r in resumen if r["estado"] != "ok"],
-        "regimen": {reg: regimen(reg, series, extras, crudas) for reg in ("US", "EA", "ES")},
+        "regimen": {reg: regimen(reg, series, extras, crudas) for reg in ("US", "EA")},
         "recesion_us": recesion_us(series),
         "cambios": [{"id": r["id"], "region": r["region"], "cambio_z_30d": r["cambio_z_30d"]} for r in cambios],
         "series": resumen,
