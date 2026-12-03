@@ -25,8 +25,9 @@ def captura(pg, nombre, **kw):
 
 try:
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(channel="chrome")  # Chrome ya instalado en los ejecutores de GitHub
         pg = b.new_page(viewport={"width": 1280, "height": 900})
+        pg.set_default_timeout(15000)
         pg.on("pageerror", lambda e: resultado["errores"].append(f"pageerror: {e}"))
         pg.on("console", lambda m: resultado["errores"].append(f"console: {m.text}") if m.type == "error" else None)
         pg.goto("http://localhost:8765/index.html")
@@ -69,6 +70,7 @@ try:
         captura(pg, "tecnico_dibujo_macd")
 
         m = b.new_page(viewport={"width": 390, "height": 844})
+        m.set_default_timeout(15000)
         m.on("pageerror", lambda e: resultado["errores"].append(f"movil pageerror: {e}"))
         m.goto("http://localhost:8765/index.html#tecnico")
         m.wait_for_selector(".tec-tabla tbody tr", timeout=15000)
