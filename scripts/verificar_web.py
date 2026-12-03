@@ -15,10 +15,12 @@ resultado = {"errores": [], "comprobaciones": {}}
 
 
 def captura(pg, nombre, **kw):
-    img = pg.screenshot(type="jpeg", quality=55, **kw)
+    img = pg.screenshot(type="jpeg", quality=50, **kw)
+    datos = base64.b64encode(img).decode()
     print(f"===CAPTURA {nombre}===")
-    print(base64.b64encode(img).decode())
-    print(f"===FIN {nombre}===")
+    for i in range(0, len(datos), 2000):  # el registro de GitHub corta las líneas largas
+        print(datos[i:i + 2000])
+    print(f"===FIN {nombre}===", flush=True)
 
 
 try:
@@ -30,6 +32,7 @@ try:
         pg.goto("http://localhost:8765/index.html")
         pg.wait_for_timeout(2500)
         resultado["comprobaciones"]["macro_tarjetas"] = pg.locator(".var").count()
+        print("macro tarjetas:", resultado["comprobaciones"]["macro_tarjetas"], flush=True)
         captura(pg, "macro")
 
         pg.click("[data-modulo=tecnico]")
