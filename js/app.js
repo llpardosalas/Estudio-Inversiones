@@ -18,7 +18,7 @@
   };
 
   const estado = { datos: null, region: "US", porId: {}, detalle: null, anios: 10, comparar: "", recesiones: null };
-  window.Estudio = estado; // lo usa diario.js
+  window.Estudio = estado; // lo usa analisis.js
 
   function getVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
   const $ = (s) => document.querySelector(s);
@@ -480,9 +480,9 @@
 
   estado.abrirDetalle = abrirDetalle;
   cargar();
-  // abre el módulo indicado en la dirección (#tecnico, #diario) cuando todos los scripts están listos
+  // abre el módulo indicado en la dirección (#tecnico, #fundamental, #analisis) cuando todos los scripts están listos
   window.addEventListener("DOMContentLoaded", () => {
-    const inicial = location.hash.slice(1);
+    const inicial = location.hash.slice(1) === "diario" ? "analisis" : location.hash.slice(1);
     const b = inicial && inicial !== "macro" && document.querySelector(`#modulos [data-modulo="${inicial}"]`);
     if (b) b.click();
   });

@@ -16,7 +16,7 @@
       <h1 class="brand">Estudio <span>· Inversiones</span></h1>
       <nav class="tabs" id="modulos" aria-label="Módulos">
         <button class="tab is-active" data-modulo="macro">Macro</button>
-        <button class="tab" data-modulo="diario">Diario</button>
+        <button class="tab" data-modulo="analisis">Análisis</button>
         <button class="tab" data-modulo="tecnico">Técnico</button>
         <button class="tab" data-modulo="fundamental">Fundamental</button>
       </nav>
@@ -108,47 +108,94 @@
       <p class="muted small">Solo se muestran titulares y enlaces; la noticia se lee en el medio original. Los marcados con 🔒 son de pago.</p>
     </section>
 
-    <!-- ================= DIARIO ================= -->
-    <section id="modulo-diario" hidden>
-      <article class="card">
-        <h2 class="card__title">Diario de hipótesis</h2>
-        <p class="muted small">Apunta lo que esperas que pase y con qué confianza. Cuando llegue la fecha, márcalo como acertado o fallado. Con el tiempo verás si tu confianza está bien calibrada. Se guarda solo en este navegador: exporta de vez en cuando.</p>
-        <form id="form-hipotesis" class="form">
-          <label class="form__wide">Hipótesis
-            <textarea name="texto" rows="2" required placeholder="Ej.: El BCE bajará tipos antes de junio"></textarea>
+    <!-- ================= ANÁLISIS ================= -->
+    <section id="modulo-analisis" hidden>
+      <div class="toolbar">
+        <div class="seg" id="an-filtro">
+          <button class="seg__btn is-active" data-estado="">Todos</button>
+          <button class="seg__btn" data-estado="curso">En curso</button>
+          <button class="seg__btn" data-estado="pendiente">Por evaluar</button>
+          <button class="seg__btn" data-estado="cerrado">Evaluados</button>
+        </div>
+        <div class="acciones">
+          <button class="btn btn--primary" id="an-nuevo" type="button">＋ Nuevo análisis</button>
+        </div>
+      </div>
+
+      <article class="card" id="an-editor" hidden>
+        <div class="card__head">
+          <h2 class="card__title" id="an-editor-titulo">Nuevo análisis</h2>
+          <span class="muted small" id="an-borrador"></span>
+        </div>
+        <form id="an-form" class="form">
+          <label class="form__wide">Título
+            <input name="titulo" required maxlength="160" placeholder="Ej.: Nvidia tras la corrección de noviembre">
           </label>
-          <label>Variable relacionada
-            <select name="variable"></select>
+          <label>Activo o mercado
+            <select name="activo"></select>
           </label>
-          <label>Revisar el
-            <input type="date" name="revision" required>
+          <label>Tipo de análisis
+            <select name="tipo"><option>Técnico</option><option>Fundamental</option><option>Macro</option><option selected>Mixto</option></select>
           </label>
-          <label>Confianza
-            <select name="confianza">
-              <option value="50">50 %</option><option value="60">60 %</option>
-              <option value="70" selected>70 %</option><option value="80">80 %</option>
-              <option value="90">90 %</option>
-            </select>
+          <label>Horizonte
+            <select name="horizonte"><option value="corto">Corto (&lt; 3 meses)</option><option value="medio" selected>Medio (3-12 meses)</option><option value="largo">Largo (&gt; 12 meses)</option></select>
           </label>
-          <button class="btn btn--primary" type="submit">Añadir</button>
+          <label>Sesgo
+            <select name="sesgo"><option value="alcista">Alcista</option><option value="neutral" selected>Neutral</option><option value="bajista">Bajista</option></select>
+          </label>
+          <label class="form__wide">Contexto <span class="ayuda">¿Qué está pasando? Datos macro, noticias, situación del activo.</span>
+            <textarea name="contexto" rows="3"></textarea>
+          </label>
+          <label class="form__wide">Tesis <span class="ayuda">Tu idea principal en pocas frases.</span>
+            <textarea name="tesis" rows="3"></textarea>
+          </label>
+          <label class="form__wide">Argumentos a favor <span class="ayuda">Técnicos, fundamentales y macro que la apoyan.</span>
+            <textarea name="favor" rows="4"></textarea>
+          </label>
+          <label class="form__wide">Riesgos y qué me haría cambiar de opinión
+            <textarea name="riesgos" rows="3"></textarea>
+          </label>
+          <label class="form__wide">Conclusión
+            <textarea name="conclusion" rows="3"></textarea>
+          </label>
+          <fieldset class="form__wide hipotesis-box">
+            <legend>Hipótesis verificable <span class="ayuda">(opcional, para medir tu acierto)</span></legend>
+            <div class="form">
+              <label class="form__wide">Qué espero que pase
+                <input name="prediccion" maxlength="240" placeholder="Ej.: Cotizará por encima de 160 USD el 31 de marzo">
+              </label>
+              <label>Revisar el
+                <input type="date" name="revision">
+              </label>
+              <label>Confianza
+                <select name="confianza"><option value="50">50 %</option><option value="60">60 %</option><option value="70" selected>70 %</option><option value="80">80 %</option><option value="90">90 %</option></select>
+              </label>
+            </div>
+          </fieldset>
+          <div class="form__wide acciones">
+            <button class="btn btn--primary" type="submit">Guardar</button>
+            <button class="btn" type="button" id="an-cancelar">Cancelar</button>
+          </div>
         </form>
       </article>
 
       <article class="card">
-        <h2 class="card__title">Calibración</h2>
-        <div id="calibracion"></div>
-      </article>
-
-      <article class="card">
         <div class="card__head">
-          <h2 class="card__title">Hipótesis</h2>
+          <h2 class="card__title">Historial</h2>
           <div class="acciones">
+            <input type="search" id="an-buscar" placeholder="Buscar en tus análisis">
             <button class="btn" id="exportar" type="button">Exportar</button>
             <label class="btn">Importar<input type="file" id="importar" accept="application/json" hidden></label>
           </div>
         </div>
-        <ul class="hipotesis" id="lista-hipotesis"></ul>
+        <ul class="analisis" id="an-lista"></ul>
       </article>
+
+      <article class="card">
+        <h2 class="card__title">Calibración <span class="muted">(acierto de tus hipótesis según la confianza que les diste)</span></h2>
+        <div id="calibracion"></div>
+      </article>
+      <p class="muted small">Se guarda solo en este navegador. Exporta de vez en cuando para tener copia o pasarlo a otro dispositivo.</p>
     </section>
   </main>
 
@@ -226,6 +273,6 @@
   <script src="js/app.js"></script>
   <script src="js/tecnico.js"></script>
   <script src="js/noticias.js"></script>
-  <script src="js/diario.js"></script>
+  <script src="js/analisis.js"></script>
 </body>
 </html>

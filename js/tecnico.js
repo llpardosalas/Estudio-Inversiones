@@ -473,5 +473,5 @@
   marcarSeg("#tec-periodos", "periodo", prefs.periodo);
   marcarSeg("#tec-tipo", "tipo", prefs.tipo);
   document.addEventListener("estudio:modulo", (ev) => { if (ev.detail === "tecnico") cargar(); });
-  window.EstudioTecnico = { abrir, cargar };
+  window.EstudioTecnico = { abrir, cargar, datos: () => st.datos };
 })();
