@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Comprobación automática de la web con un navegador real (se ejecuta en GitHub Actions al subir cambios).
+Imprime los errores de la página y capturas en base64 entre marcadores, para revisarlas desde el registro."""
+import base64
+import json
+import subprocess
+import sys
+import time
+
+from playwright.sync_api import sync_playwright
+
+srv = subprocess.Popen([sys.executable, "-m", "http.server", "8765"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(1)
+resultado = {"errores": [], "comprobaciones": {}}
+
+
+def captura(pg, nombre, **kw):
+    img = pg.screenshot(type="jpeg", quality=55, **kw)
+    print(f"===CAPTURA {nombre}===")
+    print(base64.b64encode(img).decode())
+    print(f"===FIN {nombre}===")
+
+
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": 1280, "height": 900})
+        pg.on("pageerror", lambda e: resultado["errores"].append(f"pageerror: {e}"))
+        pg.on("console", lambda m: resultado["errores"].append(f"console: {m.text}") if m.type == "error" else None)
+        pg.goto("http://localhost:8765/index.html")
+        pg.wait_for_timeout(2500)
+        resultado["comprobaciones"]["macro_tarjetas"] = pg.locator(".var").count()
+        captura(pg, "macro")
+
+        pg.click("[data-modulo=tecnico]")
+        pg.wait_for_selector(".tec-tabla tbody tr", timeout=15000)
+        pg.wait_for_timeout(800)
+        resultado["comprobaciones"]["tecnico_filas"] = pg.locator(".tec-tabla tbody tr").count()
+        captura(pg, "tecnico_tabla", full_page=True)
+
+        pg.locator(".tec-tabla tbody tr").first.click()
+        pg.wait_for_timeout(2500)
+        resultado["comprobaciones"]["lightweight_cargada"] = pg.evaluate("!!window.LightweightCharts")
+        resultado["comprobaciones"]["canvas_grafico"] = pg.locator("#tec-chart canvas").count()
+        captura(pg, "tecnico_grafico")
+
+        pg.click(".tec-ind summary")
+        pg.locator("#tec-indicadores label", has_text="MACD").click()
+        pg.wait_for_timeout(1200)
+        pg.click(".tec-ind summary")
+        pg.click("[data-herr=linea]")
+        box = pg.locator("#tec-chart-wrap").bounding_box()
+        x0, y0 = box["x"] + box["width"] * 0.45, box["y"] + 80
+        pg.mouse.move(x0, y0)
+        pg.mouse.down()
+        pg.mouse.move(x0 + 250, y0 + 120, steps=8)
+        pg.mouse.up()
+        pg.click("[data-herr=rect]")
+        pg.mouse.move(x0 - 300, y0 + 60)
+        pg.mouse.down()
+        pg.mouse.move(x0 - 120, y0 + 160, steps=8)
+        pg.mouse.up()
+        pg.wait_for_timeout(500)
+        resultado["comprobaciones"]["dibujos_guardados"] = pg.evaluate(
+            "Object.keys(localStorage).filter(k=>k.startsWith('estudio.dibujos')).map(k=>JSON.parse(localStorage[k]).length)")
+        captura(pg, "tecnico_dibujo_macd")
+
+        m = b.new_page(viewport={"width": 390, "height": 844})
+        m.on("pageerror", lambda e: resultado["errores"].append(f"movil pageerror: {e}"))
+        m.goto("http://localhost:8765/index.html#tecnico")
+        m.wait_for_selector(".tec-tabla tbody tr", timeout=15000)
+        m.locator(".tec-tabla tbody tr").first.click()
+        m.wait_for_timeout(2000)
+        captura(m, "movil_grafico")
+        b.close()
+finally:
+    srv.terminate()
+    print("===RESULTADO===")
+    print(json.dumps(resultado, ensure_ascii=False, indent=1))

@@ -472,11 +472,18 @@
     const b = ev.target.closest("[data-modulo]");
     if (!b || b.disabled) return;
     document.querySelectorAll("#modulos .tab").forEach((x) => x.classList.toggle("is-active", x === b));
-    $("#modulo-macro").hidden = b.dataset.modulo !== "macro";
-    $("#modulo-diario").hidden = b.dataset.modulo !== "diario";
+    document.querySelectorAll("main > section[id^=modulo-]").forEach((sec) => (sec.hidden = sec.id !== `modulo-${b.dataset.modulo}`));
+    history.replaceState(null, "", `#${b.dataset.modulo}`);
+    document.dispatchEvent(new CustomEvent("estudio:modulo", { detail: b.dataset.modulo }));
     if (b.dataset.modulo === "macro") requestAnimationFrame(() => document.querySelectorAll(".var canvas").forEach(dibujarSpark));
   });
 
   estado.abrirDetalle = abrirDetalle;
   cargar();
+  // abre el módulo indicado en la dirección (#tecnico, #diario) cuando todos los scripts están listos
+  window.addEventListener("DOMContentLoaded", () => {
+    const inicial = location.hash.slice(1);
+    const b = inicial && inicial !== "macro" && document.querySelector(`#modulos [data-modulo="${inicial}"]`);
+    if (b) b.click();
+  });
 })();

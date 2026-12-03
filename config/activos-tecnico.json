@@ -1,0 +1,30 @@
+{
+ "version": "0.1",
+ "notas": "Tickers de Yahoo Finance. Los ETFs y el oro son las versiones UCITS que cotizan en euros en bolsas europeas.",
+ "grupos": {
+  "indices": "Índices",
+  "etf": "ETFs",
+  "cripto": "Criptomonedas",
+  "acciones": "Acciones"
+ },
+ "activos": [
+  {"id": "sp500", "nombre": "S&P 500", "ticker": "^GSPC", "grupo": "indices", "moneda": "pts"},
+  {"id": "ndx", "nombre": "Nasdaq 100", "ticker": "^NDX", "grupo": "indices", "moneda": "pts"},
+  {"id": "sx5e", "nombre": "Euro Stoxx 50", "ticker": "^STOXX50E", "grupo": "indices", "moneda": "pts"},
+  {"id": "ibex", "nombre": "IBEX 35", "ticker": "^IBEX", "grupo": "indices", "moneda": "pts"},
+
+  {"id": "iwda", "nombre": "iShares Core MSCI World", "ticker": "IWDA.AS", "grupo": "etf", "moneda": "EUR", "isin": "IE00B4L5Y983"},
+  {"id": "sxr8", "nombre": "iShares Core S&P 500", "ticker": "SXR8.DE", "grupo": "etf", "moneda": "EUR", "isin": "IE00B5BMR087"},
+  {"id": "emim", "nombre": "iShares Core MSCI Emerging Markets IMI", "ticker": "EMIM.AS", "grupo": "etf", "moneda": "EUR", "isin": "IE00BKM4GZ66"},
+  {"id": "oro", "nombre": "Oro (Xetra-Gold)", "ticker": "4GLD.DE", "grupo": "etf", "moneda": "EUR", "isin": "DE000A0S9GB0"},
+
+  {"id": "btc", "nombre": "Bitcoin", "ticker": "BTC-EUR", "grupo": "cripto", "moneda": "EUR"},
+  {"id": "eth", "nombre": "Ethereum", "ticker": "ETH-EUR", "grupo": "cripto", "moneda": "EUR"},
+
+  {"id": "unh", "nombre": "UnitedHealth", "ticker": "UNH", "grupo": "acciones", "moneda": "USD", "sector": "Salud"},
+  {"id": "googl", "nombre": "Alphabet", "ticker": "GOOGL", "grupo": "acciones", "moneda": "USD", "sector": "Comunicación / IA", "nota": "Inversor en Anthropic"},
+  {"id": "amzn", "nombre": "Amazon", "ticker": "AMZN", "grupo": "acciones", "moneda": "USD", "sector": "Consumo / nube", "nota": "Mayor inversor en Anthropic"},
+  {"id": "msft", "nombre": "Microsoft", "ticker": "MSFT", "grupo": "acciones", "moneda": "USD", "sector": "Tecnología"},
+  {"id": "nvda", "nombre": "Nvidia", "ticker": "NVDA", "grupo": "acciones", "moneda": "USD", "sector": "Semiconductores / IA"}
+ ]
+}

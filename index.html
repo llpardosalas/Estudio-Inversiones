@@ -16,7 +16,7 @@
       <nav class="tabs" id="modulos" aria-label="Módulos">
         <button class="tab is-active" data-modulo="macro">Macro</button>
         <button class="tab" data-modulo="diario">Diario</button>
-        <button class="tab" disabled title="Próximamente">Técnico</button>
+        <button class="tab" data-modulo="tecnico">Técnico</button>
         <button class="tab" disabled title="Próximamente">Fundamental</button>
       </nav>
     </div>
@@ -63,6 +63,16 @@
       </article>
 
       <div id="bloques"></div>
+    </section>
+
+    <!-- ================= TÉCNICO ================= -->
+    <section id="modulo-tecnico" hidden>
+      <div class="toolbar">
+        <p class="muted small">Pulsa un activo para abrir su gráfico. Cotizaciones diarias de Yahoo Finance (cierre del día anterior).</p>
+        <button class="estado" id="tec-estado" type="button">Cargando…</button>
+      </div>
+      <div id="tec-errores" class="errores" hidden></div>
+      <div id="tec-grupos"></div>
     </section>
 
     <!-- ================= DIARIO ================= -->
@@ -138,7 +148,50 @@
     <p class="muted small" id="detalle-pie"></p>
   </dialog>
 
+  <!-- ================= DETALLE TÉCNICO ================= -->
+  <dialog id="tec-detalle" class="detalle detalle--tec">
+    <div class="detalle__head">
+      <div>
+        <h2 id="tec-titulo"></h2>
+        <p class="muted small" id="tec-sub"></p>
+      </div>
+      <button class="btn btn--icon" id="tec-cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="tec-barra">
+      <div class="seg" id="tec-periodos">
+        <button class="seg__btn" data-periodo="6M">6M</button>
+        <button class="seg__btn is-active" data-periodo="1A">1A</button>
+        <button class="seg__btn" data-periodo="3A">3A</button>
+        <button class="seg__btn" data-periodo="MAX">Máx.</button>
+      </div>
+      <div class="seg" id="tec-tipo">
+        <button class="seg__btn is-active" data-tipo="velas">Velas</button>
+        <button class="seg__btn" data-tipo="linea">Línea</button>
+      </div>
+      <details class="tec-ind">
+        <summary class="btn">Indicadores</summary>
+        <div class="tec-ind__panel" id="tec-indicadores"></div>
+      </details>
+      <div class="seg tec-herr" id="tec-herramientas" aria-label="Dibujo">
+        <button class="seg__btn is-active" data-herr="mover" title="Mover y hacer zoom">✋ Mover</button>
+        <button class="seg__btn" data-herr="linea" title="Dibujar una línea">╱ Línea</button>
+        <button class="seg__btn" data-herr="rect" title="Dibujar un rectángulo">▭ Rectángulo</button>
+      </div>
+      <div class="acciones">
+        <button class="btn" id="tec-deshacer" type="button" title="Quitar el último dibujo">↶ Deshacer</button>
+        <button class="btn" id="tec-borrar" type="button">Borrar dibujos</button>
+      </div>
+    </div>
+    <div class="tec-chart" id="tec-chart-wrap">
+      <div id="tec-chart"></div>
+      <canvas id="tec-dibujo"></canvas>
+    </div>
+    <ul class="tec-senales" id="tec-senales"></ul>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/tecnico.js"></script>
   <script src="js/diario.js"></script>
 </body>
 </html>

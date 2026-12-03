@@ -35,6 +35,22 @@ jobs:
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
         run: python scripts/fetch_macro.py
 
+      - name: Descargar cotizaciones
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          pip install --quiet yfinance
+          python scripts/fetch_tecnico.py
+
+      # Solo al subir cambios de código: abre la web en un navegador real y deja errores y capturas en el registro
+      - name: Verificar la web
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          python scripts/verificar_web.py
+
       # Los datos no se guardan en el repositorio: se publican directamente con la web.
       - uses: actions/upload-pages-artifact@v3
         with:

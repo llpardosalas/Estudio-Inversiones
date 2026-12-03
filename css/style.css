@@ -135,3 +135,41 @@ select, input, textarea { background: var(--bg); border: 1px solid var(--line); 
 }
 .form select, .form input, .form textarea { width: 100%; }
 .chart-box[hidden] { display: none; }
+
+/* ---------- técnico ---------- */
+.tabla-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.tec-tabla { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+.tec-tabla th { font-weight: 500; color: var(--muted); font-size: 12px; text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.tec-tabla td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.tec-tabla th:first-child, .tec-tabla td:first-child { text-align: left; }
+.tec-tabla tbody tr { cursor: pointer; }
+.tec-tabla tbody tr:hover { background: var(--bg); }
+.tec-tabla tr:last-child td { border-bottom: 0; }
+.tec-tabla .nombre { font-weight: 600; }
+.tec-tabla .ticker { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.tec-tabla canvas { width: 90px; height: 26px; display: block; margin-left: auto; }
+.pos { color: var(--verde); } .neg { color: var(--rojo); }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+.chip--alcista { color: var(--verde); border-color: var(--verde); }
+.chip--bajista { color: var(--rojo); border-color: var(--rojo); }
+.rsi--alto { color: var(--rojo); font-weight: 600; } .rsi--bajo { color: var(--verde); font-weight: 600; }
+.senal-dot { color: var(--amarillo); margin-left: 4px; }
+
+.detalle--tec { width: min(1200px, 98vw); }
+.tec-barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.tec-ind { position: relative; }
+.tec-ind summary { list-style: none; }
+.tec-ind summary::-webkit-details-marker { display: none; }
+.tec-ind__panel { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; min-width: 220px; box-shadow: 0 6px 24px rgba(0,0,0,.15); }
+.tec-ind__panel label { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.tec-ind__panel .muestra { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.tec-chart { position: relative; height: 540px; }
+.tec-chart #tec-chart { position: absolute; inset: 0; }
+#tec-dibujo { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
+.tec-chart.dibujando #tec-dibujo { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.tec-senales { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+.tec-senales:empty { display: none; }
+@media (max-width: 520px) {
+  .tec-chart { height: 440px; }
+  .tec-herr .seg__btn { padding: 5px 8px; }
+}
