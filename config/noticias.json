@@ -3,22 +3,144 @@
  "notas": "Canales RSS públicos de titulares. Solo se guardan titular, medio, fecha y enlace. 'region': US, EU o BC (bancos centrales).",
  "horas": 48,
  "fuentes": [
-  {"id": "wsj", "nombre": "The Wall Street Journal", "region": "US", "idioma": "en", "pago": true, "urls": ["https://feeds.content.dowjones.io/public/rss/RSSMarketsMain", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"]},
-  {"id": "marketwatch", "nombre": "MarketWatch", "region": "US", "idioma": "en", "urls": ["https://feeds.content.dowjones.io/public/rss/mw_topstories", "https://www.marketwatch.com/rss/topstories"]},
-  {"id": "cnbc", "nombre": "CNBC", "region": "US", "idioma": "en", "urls": ["https://www.cnbc.com/id/20910258/device/rss/rss.html", "https://www.cnbc.com/id/100003114/device/rss/rss.html"]},
-  {"id": "nyt", "nombre": "The New York Times", "region": "US", "idioma": "en", "pago": true, "urls": ["https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"]},
-  {"id": "bloomberg", "nombre": "Bloomberg", "region": "US", "idioma": "en", "pago": true, "urls": ["https://feeds.bloomberg.com/markets/news.rss", "https://feeds.bloomberg.com/economics/news.rss"]},
-  {"id": "yahoo", "nombre": "Yahoo Finance", "region": "US", "idioma": "en", "urls": ["https://finance.yahoo.com/news/rssindex"]},
-
-  {"id": "ft", "nombre": "Financial Times", "region": "EU", "idioma": "en", "pago": true, "urls": ["https://www.ft.com/global-economy?format=rss", "https://www.ft.com/rss/home"]},
-  {"id": "economist", "nombre": "The Economist", "region": "EU", "idioma": "en", "pago": true, "urls": ["https://www.economist.com/finance-and-economics/rss.xml"]},
-  {"id": "bbc", "nombre": "BBC Business", "region": "EU", "idioma": "en", "urls": ["https://feeds.bbci.co.uk/news/business/rss.xml"]},
-  {"id": "guardian", "nombre": "The Guardian Business", "region": "EU", "idioma": "en", "urls": ["https://www.theguardian.com/business/economics/rss", "https://www.theguardian.com/uk/business/rss"]},
-  {"id": "expansion", "nombre": "Expansión", "region": "EU", "idioma": "es", "urls": ["https://e00-expansion.uecdn.es/rss/portada.xml", "https://e00-expansion.uecdn.es/rss/mercados.xml"]},
-  {"id": "cincodias", "nombre": "Cinco Días", "region": "EU", "idioma": "es", "urls": ["https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada"]},
-  {"id": "eleconomista", "nombre": "elEconomista.es", "region": "EU", "idioma": "es", "urls": ["https://www.eleconomista.es/rss/rss-mercados.php", "https://www.eleconomista.es/rss/rss-portada.php"]},
-
-  {"id": "fed", "nombre": "Reserva Federal", "region": "BC", "idioma": "en", "urls": ["https://www.federalreserve.gov/feeds/press_all.xml"]},
-  {"id": "bce", "nombre": "Banco Central Europeo", "region": "BC", "idioma": "en", "urls": ["https://www.ecb.europa.eu/rss/press.html"]}
+  {
+   "id": "wsj",
+   "nombre": "The Wall Street Journal",
+   "region": "US",
+   "idioma": "en",
+   "pago": true,
+   "urls": [
+    "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain",
+    "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"
+   ]
+  },
+  {
+   "id": "marketwatch",
+   "nombre": "MarketWatch",
+   "region": "US",
+   "idioma": "en",
+   "urls": [
+    "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+    "https://www.marketwatch.com/rss/topstories"
+   ]
+  },
+  {
+   "id": "cnbc",
+   "nombre": "CNBC",
+   "region": "US",
+   "idioma": "en",
+   "urls": [
+    "https://www.cnbc.com/id/20910258/device/rss/rss.html",
+    "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+   ]
+  },
+  {
+   "id": "nyt",
+   "nombre": "The New York Times",
+   "region": "US",
+   "idioma": "en",
+   "pago": true,
+   "urls": [
+    "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"
+   ]
+  },
+  {
+   "id": "bloomberg",
+   "nombre": "Bloomberg",
+   "region": "US",
+   "idioma": "en",
+   "pago": true,
+   "urls": [
+    "https://feeds.bloomberg.com/markets/news.rss",
+    "https://feeds.bloomberg.com/economics/news.rss"
+   ]
+  },
+  {
+   "id": "ft",
+   "nombre": "Financial Times",
+   "region": "EU",
+   "idioma": "en",
+   "pago": true,
+   "urls": [
+    "https://www.ft.com/global-economy?format=rss",
+    "https://www.ft.com/rss/home"
+   ]
+  },
+  {
+   "id": "economist",
+   "nombre": "The Economist",
+   "region": "EU",
+   "idioma": "en",
+   "pago": true,
+   "urls": [
+    "https://www.economist.com/finance-and-economics/rss.xml"
+   ]
+  },
+  {
+   "id": "bbc",
+   "nombre": "BBC Business",
+   "region": "EU",
+   "idioma": "en",
+   "urls": [
+    "https://feeds.bbci.co.uk/news/business/rss.xml"
+   ]
+  },
+  {
+   "id": "guardian",
+   "nombre": "The Guardian Business",
+   "region": "EU",
+   "idioma": "en",
+   "urls": [
+    "https://www.theguardian.com/business/economics/rss",
+    "https://www.theguardian.com/uk/business/rss"
+   ]
+  },
+  {
+   "id": "expansion",
+   "nombre": "Expansión",
+   "region": "EU",
+   "idioma": "es",
+   "urls": [
+    "https://e00-expansion.uecdn.es/rss/portada.xml",
+    "https://e00-expansion.uecdn.es/rss/mercados.xml"
+   ]
+  },
+  {
+   "id": "cincodias",
+   "nombre": "Cinco Días",
+   "region": "EU",
+   "idioma": "es",
+   "urls": [
+    "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada"
+   ]
+  },
+  {
+   "id": "elconfidencial",
+   "nombre": "El Confidencial",
+   "region": "EU",
+   "idioma": "es",
+   "urls": [
+    "https://rss.elconfidencial.com/economia/",
+    "https://rss.elconfidencial.com/mercados/"
+   ]
+  },
+  {
+   "id": "fed",
+   "nombre": "Reserva Federal",
+   "region": "BC",
+   "idioma": "en",
+   "urls": [
+    "https://www.federalreserve.gov/feeds/press_all.xml"
+   ]
+  },
+  {
+   "id": "bce",
+   "nombre": "Banco Central Europeo",
+   "region": "BC",
+   "idioma": "en",
+   "urls": [
+    "https://www.ecb.europa.eu/rss/press.html"
+   ]
+  }
  ]
 }

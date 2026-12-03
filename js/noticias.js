@@ -77,7 +77,7 @@
       const li = el("li");
       const det = el("details");
       const sum = el("summary");
-      sum.append(el("span", "tema__titulo", t.titulo));
+      sum.append(el("span", "tema__titulo", t.titulo), el("span", "etq", `${t.n_fuentes} medios`));
       det.append(sum);
       det.append(el("div", "tema__meta", `${t.n_fuentes} medios: ${t.fuentes.join(", ")} · último ${hace(t.ultima)}`));
       const ul = el("ul");

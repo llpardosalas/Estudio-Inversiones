@@ -116,21 +116,47 @@ def agrupar(noticias):
             mejor["_tk"] |= tk
         else:
             temas.append({"_tk": set(tk), "items": [n]})
+    # segunda pasada: une temas cuyo núcleo (palabras repetidas en sus titulares) coincide en 2 o más palabras
+    def nucleo(t):
+        cuenta = {}
+        for i in t["items"]:
+            for w in i["_tk"]:
+                cuenta[w] = cuenta.get(w, 0) + 1
+        repetidas = {w for w, c in cuenta.items() if c >= 2}
+        return repetidas or set(t["_tk"])
+
+    cambio = True
+    while cambio:
+        cambio = False
+        for i in range(len(temas)):
+            for j in range(i + 1, len(temas)):
+                if len(nucleo(temas[i]) & nucleo(temas[j])) >= 2:
+                    temas[i]["items"] += temas[j]["items"]
+                    temas[i]["_tk"] |= temas[j]["_tk"]
+                    del temas[j]
+                    cambio = True
+                    break
+            if cambio:
+                break
+
     salida = []
     for t in temas:
         fuentes = sorted({i["fuente"] for i in t["items"]})
         if len(fuentes) < 2:
             continue
-        principal = t["items"][-1]  # el primero que se publicó
+        nuc = nucleo(t)
+        # titular más representativo: el que más palabras del núcleo contiene (a igualdad, el más corto)
+        principal = max(t["items"], key=lambda i: (len(i["_tk"] & nuc), -len(i["titulo"])))
+        items = sorted(t["items"], key=lambda i: i["fecha"] or "", reverse=True)
         salida.append({
             "titulo": principal["titulo"],
             "fuentes": fuentes,
             "n_fuentes": len(fuentes),
-            "regiones": sorted({i["region"] for i in t["items"]}),
-            "ultima": max(i["fecha"] or "" for i in t["items"]),
-            "ids": [i["id"] for i in t["items"]],
+            "regiones": sorted({i["region"] for i in items}),
+            "ultima": max(i["fecha"] or "" for i in items),
+            "ids": [i["id"] for i in items],
         })
-    salida.sort(key=lambda t: (t["n_fuentes"], t["ultima"]), reverse=True)
+    salida.sort(key=lambda t: (t["n_fuentes"], len(t["ids"]), t["ultima"]), reverse=True)
     return salida[:12]
 
 
