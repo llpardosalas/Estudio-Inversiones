@@ -2,7 +2,7 @@ name: Actualizar datos y publicar
 
 on:
   schedule:
-    - cron: "17 5 * * *"   # cada día hacia las 06:17 (hora de Madrid en invierno)
+    - cron: "17 5-21/3 * * *"   # cada 3 horas de 06:17 a 21:17 (hora de Madrid en invierno)
   push:
     branches: [main]
   workflow_dispatch:       # botón "Run workflow" para lanzarlo a mano
@@ -41,6 +41,9 @@ jobs:
         run: |
           pip install --quiet yfinance
           python scripts/fetch_tecnico.py
+
+      - name: Leer noticias
+        run: python scripts/fetch_noticias.py
 
       # Solo al subir cambios de código: abre la web en un navegador real y deja errores y capturas en el registro
       - name: Verificar la web

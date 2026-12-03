@@ -69,6 +69,16 @@ try:
             "Object.keys(localStorage).filter(k=>k.startsWith('estudio.dibujos')).map(k=>JSON.parse(localStorage[k]).length)")
         captura(pg, "tecnico_dibujo_macd")
 
+        pg.keyboard.press("Escape")
+        pg.wait_for_timeout(300)
+        pg.click("[data-modulo=fundamental]")
+        pg.wait_for_selector("#noticias li", timeout=15000)
+        pg.wait_for_timeout(500)
+        resultado["comprobaciones"]["noticias"] = pg.locator("#noticias li").count()
+        resultado["comprobaciones"]["temas"] = pg.locator("#temas > li").count()
+        pg.locator("#temas details").first.click()
+        captura(pg, "fundamental", full_page=False)
+
         m = b.new_page(viewport={"width": 390, "height": 844})
         m.set_default_timeout(15000)
         m.on("pageerror", lambda e: resultado["errores"].append(f"movil pageerror: {e}"))

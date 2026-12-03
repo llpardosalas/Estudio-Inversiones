@@ -18,7 +18,7 @@
         <button class="tab is-active" data-modulo="macro">Macro</button>
         <button class="tab" data-modulo="diario">Diario</button>
         <button class="tab" data-modulo="tecnico">Técnico</button>
-        <button class="tab" disabled title="Próximamente">Fundamental</button>
+        <button class="tab" data-modulo="fundamental">Fundamental</button>
       </nav>
     </div>
   </header>
@@ -76,6 +76,38 @@
       <div id="tec-grupos"></div>
     </section>
 
+    <!-- ================= FUNDAMENTAL ================= -->
+    <section id="modulo-fundamental" hidden>
+      <div class="toolbar">
+        <div class="seg" id="not-regiones">
+          <button class="seg__btn is-active" data-region="">Todas</button>
+          <button class="seg__btn" data-region="US">EE. UU.</button>
+          <button class="seg__btn" data-region="EU">Europa</button>
+          <button class="seg__btn" data-region="BC">Bancos centrales</button>
+        </div>
+        <button class="estado" id="not-estado" type="button">Cargando…</button>
+      </div>
+      <div id="not-fuentes-estado" class="errores" hidden></div>
+
+      <article class="card" id="card-temas">
+        <h2 class="card__title">Temas del día <span class="muted">(lo que cubren a la vez más medios)</span></h2>
+        <ol class="temas" id="temas"></ol>
+      </article>
+
+      <article class="card" id="card-noticias">
+        <div class="card__head">
+          <h2 class="card__title">Últimos titulares</h2>
+          <div class="acciones">
+            <select id="not-fuente" aria-label="Medio"><option value="">Todos los medios</option></select>
+            <input type="search" id="not-buscar" placeholder="Buscar (ej.: Fed, Nvidia, inflación)">
+          </div>
+        </div>
+        <ul class="noticias" id="noticias"></ul>
+        <button class="btn" id="not-mas" type="button" hidden>Ver más</button>
+      </article>
+      <p class="muted small">Solo se muestran titulares y enlaces; la noticia se lee en el medio original. Los marcados con 🔒 son de pago.</p>
+    </section>
+
     <!-- ================= DIARIO ================= -->
     <section id="modulo-diario" hidden>
       <article class="card">
@@ -121,7 +153,7 @@
   </main>
 
   <footer class="foot">
-    Fuentes: FRED (Federal Reserve Bank of St. Louis), BCE, Eurostat y OCDE. Herramienta de estudio personal: no es asesoramiento.
+    Fuentes: FRED (Federal Reserve Bank of St. Louis), BCE, Eurostat, OCDE, Yahoo Finance y los medios citados en cada titular. Herramienta de estudio personal: no es asesoramiento.
   </footer>
 
   <!-- ================= DETALLE ================= -->
@@ -193,6 +225,7 @@
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
   <script src="js/app.js"></script>
   <script src="js/tecnico.js"></script>
+  <script src="js/noticias.js"></script>
   <script src="js/diario.js"></script>
 </body>
 </html>
