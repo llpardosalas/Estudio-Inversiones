@@ -34,6 +34,7 @@ CAMPOS = {
     "caja": ("balance", ["Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents"]),
     "patrimonio": ("balance", ["Stockholders Equity", "Common Stock Equity"]),
     "acciones": ("balance", ["Ordinary Shares Number", "Share Issued"]),
+    "acciones_medias": ("income", ["Diluted Average Shares", "Basic Average Shares"]),
     "fco": ("cash", ["Operating Cash Flow"]),
     "capex": ("cash", ["Capital Expenditure"]),
     "fcf": ("cash", ["Free Cash Flow"]),
@@ -62,10 +63,11 @@ def fila(tabla, nombres, col):
     if tabla is None or tabla.empty or col not in tabla.columns:
         return None
     for n in nombres:
-        if n in tabla.index:
-            v = num(tabla.at[n, col])
-            if v is not None:
-                return v
+        for variante in (n, n.replace(" ", "")):  # yfinance usa a veces nombres sin espacios
+            if variante in tabla.index:
+                v = num(tabla.at[variante, col])
+                if v is not None:
+                    return v
     return None
 
 
@@ -83,6 +85,10 @@ def ficha(activo, info, tablas, precios):
         e = {"cierre": fecha.date().isoformat(), "ejercicio": fecha.year if fecha.month > 6 else fecha.year - 1}
         for k, (tabla, nombres) in CAMPOS.items():
             e[k] = fila(tablas.get(tabla), nombres, col)
+        if e["bpa"] is None and e["beneficio"] is not None:
+            acc = e["acciones_medias"] or e["acciones"]
+            if acc:
+                e["bpa"] = e["beneficio"] / acc
         if e["fcf"] is None and e["fco"] is not None and e["capex"] is not None:
             e["fcf"] = e["fco"] + e["capex"]  # el capex viene en negativo
         e["precio_cierre"] = None
