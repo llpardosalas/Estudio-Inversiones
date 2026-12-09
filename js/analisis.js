@@ -362,6 +362,20 @@
     ev.target.value = "";
   });
 
+  // abrir un análisis nuevo ya preparado para un activo (lo usan las fichas de empresa)
+  window.EstudioAnalisis = {
+    async nuevo(activo) {
+      const tab = document.querySelector('#modulos [data-modulo="analisis"]');
+      if (tab) tab.click();
+      if (window.EstudioTecnico) await window.EstudioTecnico.cargar();
+      try { localStorage.removeItem(CLAVE_BORRADOR); } catch (e) { /* nada */ }
+      abrirEditor(null);
+      const sel = $("#an-form select[name=activo]");
+      sel.value = activo;
+      sel.dispatchEvent(new Event("change"));
+    },
+  };
+
   document.addEventListener("estudio:modulo", async (ev) => {
     if (ev.detail !== "analisis") return;
     if (window.EstudioTecnico) await window.EstudioTecnico.cargar();

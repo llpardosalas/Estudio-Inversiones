@@ -79,6 +79,24 @@
     <!-- ================= FUNDAMENTAL ================= -->
     <section id="modulo-fundamental" hidden>
       <div class="toolbar">
+        <div class="seg" id="fund-vistas">
+          <button class="seg__btn is-active" data-vista="empresas">Empresas</button>
+          <button class="seg__btn" data-vista="noticias">Noticias</button>
+        </div>
+      </div>
+
+      <div id="fund-empresas">
+        <div class="toolbar">
+          <p class="muted small">Ratios calculados con las cuentas anuales (Yahoo Finance, últimos 4-5 ejercicios). Pulsa una empresa para ver su análisis.</p>
+          <button class="estado" id="emp-estado" type="button">Cargando…</button>
+        </div>
+        <div id="emp-errores" class="errores" hidden></div>
+        <div class="tabla-wrap"><table class="tec-tabla emp-tabla" id="emp-tabla"></table></div>
+        <p class="muted small">Para añadir una empresa: en GitHub, pestaña Actions → «Añadir empresa» → Run workflow, y escribe su ticker de Yahoo (por ejemplo ITX.MC para Inditex). En unos minutos aparece aquí y en Técnico.</p>
+      </div>
+
+      <div id="fund-noticias" hidden>
+      <div class="toolbar">
         <div class="seg" id="not-regiones">
           <button class="seg__btn is-active" data-region="">Todas</button>
           <button class="seg__btn" data-region="US">EE. UU.</button>
@@ -106,6 +124,7 @@
         <button class="btn" id="not-mas" type="button" hidden>Ver más</button>
       </article>
       <p class="muted small">Solo se muestran titulares y enlaces; la noticia se lee en el medio original. Los marcados con 🔒 son de pago.</p>
+      </div>
     </section>
 
     <!-- ================= ANÁLISIS ================= -->
@@ -282,10 +301,24 @@
     <ul class="tec-senales" id="tec-senales"></ul>
   </dialog>
 
+  <!-- ================= FICHA DE EMPRESA ================= -->
+  <dialog id="emp-detalle" class="detalle detalle--tec">
+    <div class="detalle__head">
+      <div>
+        <h2 id="emp-titulo"></h2>
+        <p class="muted small" id="emp-sub"></p>
+      </div>
+      <button class="btn btn--icon" id="emp-cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="emp-cuerpo"></div>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
   <script src="js/app.js"></script>
   <script src="js/tecnico.js"></script>
   <script src="js/noticias.js"></script>
+  <script src="js/ratios.js"></script>
+  <script src="js/empresas.js"></script>
   <script src="js/score.js"></script>
   <script src="js/analisis.js"></script>
 </body>

@@ -246,3 +246,20 @@ select, input, textarea { background: var(--bg); border: 1px solid var(--line); 
   .sc-fila { grid-template-columns: 1fr; gap: 4px; }
   .sc-barra { grid-template-columns: 110px 1fr 40px; }
 }
+
+/* ---------- empresas ---------- */
+.emp-tabla td:first-child { min-width: 170px; }
+.emp-resumen { display: grid; gap: 8px; margin-bottom: 12px; }
+.emp-frase { font-size: 16px; font-weight: 600; }
+.emp-cols { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 8px 0 14px; }
+.emp-lista { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.emp-lista h4 { margin: 0 0 6px; font-size: 13px; }
+.emp-lista ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.emp-lista--pos { border-top: 3px solid var(--verde); }
+.emp-lista--neg { border-top: 3px solid var(--rojo); }
+.emp-lista--alerta { border-top: 3px solid var(--amarillo); }
+.emp-grafico { height: 260px; margin-bottom: 14px; }
+.emp-h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.emp-anos td:first-child { font-weight: 500; }
+.emp-actual { max-width: 520px; }
+.emp-actual td:last-child { text-align: right; font-variant-numeric: tabular-nums; }

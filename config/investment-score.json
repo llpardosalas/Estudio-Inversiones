@@ -1,80 +1,413 @@
 {
- "version": "3.0",
+ "version": "3.1",
  "fecha": "2026-12-09",
  "notas": "Fuente única del Investment Score: la usan la web (pestaña Análisis) y el Excel (scripts/excel_investment_score.py). Pesos en tanto por uno; cada cuestionario suma 1.",
- "umbrales": {"favorable": 0.80, "moderada": 0.65, "puerta_fundamental": 0.60},
+ "umbrales": {
+  "favorable": 0.8,
+  "moderada": 0.65,
+  "puerta_fundamental": 0.6
+ },
  "respuestas": {
-  "spn": [{"t": "Sí", "p": 10}, {"t": "Puede", "p": 5}, {"t": "No", "p": 0}],
-  "sn": [{"t": "Sí", "p": 10}, {"t": "No", "p": 0}],
-  "caida": [{"t": "Más de 30 %", "p": 10}, {"t": "Entre 20 % y 30 %", "p": 7}, {"t": "Entre 10 % y 20 %", "p": 3}, {"t": "Menos de 10 %", "p": 0}],
-  "rsi": [{"t": "Menos de 40", "p": 10}, {"t": "Entre 40 y 50", "p": 5}, {"t": "Más de 50", "p": 0}],
-  "mm200": [{"t": "Por debajo o a menos del 5 %", "p": 10}, {"t": "Entre 5 % y 15 % por encima", "p": 5}, {"t": "Más del 15 % por encima", "p": 0}]
+  "spn": [
+   {
+    "t": "Sí",
+    "p": 10
+   },
+   {
+    "t": "Puede",
+    "p": 5
+   },
+   {
+    "t": "No",
+    "p": 0
+   }
+  ],
+  "sn": [
+   {
+    "t": "Sí",
+    "p": 10
+   },
+   {
+    "t": "No",
+    "p": 0
+   }
+  ],
+  "caida": [
+   {
+    "t": "Más de 30 %",
+    "p": 10
+   },
+   {
+    "t": "Entre 20 % y 30 %",
+    "p": 7
+   },
+   {
+    "t": "Entre 10 % y 20 %",
+    "p": 3
+   },
+   {
+    "t": "Menos de 10 %",
+    "p": 0
+   }
+  ],
+  "rsi": [
+   {
+    "t": "Menos de 40",
+    "p": 10
+   },
+   {
+    "t": "Entre 40 y 50",
+    "p": 5
+   },
+   {
+    "t": "Más de 50",
+    "p": 0
+   }
+  ],
+  "mm200": [
+   {
+    "t": "Por debajo o a menos del 5 %",
+    "p": 10
+   },
+   {
+    "t": "Entre 5 % y 15 % por encima",
+    "p": 5
+   },
+   {
+    "t": "Más del 15 % por encima",
+    "p": 0
+   }
+  ]
  },
  "cuestionarios": {
   "rv": {
    "nombre": "Renta variable (acciones)",
    "titulo_excel": "INVESTMENT SCORE A LARGO PLAZO - RENTA VARIABLE",
    "hoja": "Investment Score_Renta Variable",
-   "tamano": {"favorable": 0.05, "moderada": 0.025, "texto": "por empresa"},
-   "puerta": {"bloques_fundamentales": ["Negocio y calidad", "Solidez financiera", "Valoración", "Perspectivas"], "bloque_condicionado": "Técnico"},
+   "tamano": {
+    "favorable": 0.05,
+    "moderada": 0.025,
+    "texto": "por empresa"
+   },
+   "puerta": {
+    "bloques_fundamentales": [
+     "Negocio y calidad",
+     "Solidez financiera",
+     "Valoración",
+     "Perspectivas"
+    ],
+    "bloque_condicionado": "Técnico"
+   },
    "filtro": [
-    {"id": "f1", "texto": "¿Tienes un fondo de emergencia de al menos 6 meses de gastos, aparte de esta inversión?"},
-    {"id": "f2", "texto": "¿Puedes mantener este dinero invertido al menos 5 años sin necesitarlo?"},
-    {"id": "f3", "texto": "Después de comprar, ¿esta empresa pesará menos del 10 % de tu cartera?"}
+    {
+     "id": "f1",
+     "texto": "¿Tienes un fondo de emergencia de al menos 6 meses de gastos, aparte de esta inversión?"
+    },
+    {
+     "id": "f2",
+     "texto": "¿Puedes mantener este dinero invertido al menos 5 años sin necesitarlo?"
+    },
+    {
+     "id": "f3",
+     "texto": "Después de comprar, ¿esta empresa pesará menos del 10 % de tu cartera?"
+    }
    ],
    "preguntas": [
-    {"id": "n1", "bloque": "Negocio y calidad", "peso": 0.04, "eliminatoria": true, "texto": "¿Entiendes cómo gana dinero la empresa y podrías explicarlo en dos frases?", "ayuda": "Qué vende, a quién y por qué le compran a ella."},
-    {"id": "n2", "bloque": "Negocio y calidad", "peso": 0.05, "texto": "¿Tiene una ventaja competitiva clara y duradera?", "ayuda": "Marca, patentes, efecto red, costes más bajos o clientes a los que les cuesta cambiar."},
-    {"id": "n3", "bloque": "Negocio y calidad", "peso": 0.04, "texto": "¿Han crecido sus ventas y beneficios de forma constante en los últimos 5 años?", "ayuda": "Sin depender de un solo año excepcional."},
-    {"id": "n4", "bloque": "Negocio y calidad", "peso": 0.03, "texto": "¿Sus márgenes son estables o crecientes y mejores que los de su sector?"},
-    {"id": "n5", "bloque": "Negocio y calidad", "peso": 0.02, "texto": "¿Gana más de lo que le cuesta su capital (ROIC por encima del 10 % de forma sostenida)?"},
-    {"id": "n6", "bloque": "Negocio y calidad", "peso": 0.02, "texto": "¿La dirección es fiable y está alineada con el accionista?", "ayuda": "Tiene acciones propias, buen historial invirtiendo el dinero de la empresa, sin escándalos."},
-    {"id": "s1", "bloque": "Solidez financiera", "peso": 0.06, "eliminatoria": true, "texto": "¿Podría aguantar 2 años de crisis sin ingresos con su caja y sin pedir dinero?", "ayuda": "Referencia: deuda neta / EBITDA por debajo de 2,5 veces."},
-    {"id": "s2", "bloque": "Solidez financiera", "peso": 0.04, "texto": "¿Genera flujo de caja libre positivo año tras año?"},
-    {"id": "v1", "bloque": "Valoración", "peso": 0.05, "texto": "¿El PER (o EV/EBITDA) está por debajo o cerca de su media de los últimos 5-10 años?"},
-    {"id": "v2", "bloque": "Valoración", "peso": 0.04, "texto": "¿Cotiza con descuento o en línea frente a empresas comparables de su sector?"},
-    {"id": "v3", "bloque": "Valoración", "peso": 0.03, "texto": "¿La rentabilidad por flujo de caja libre es atractiva (más del 4 %) o el crecimiento esperado la justifica?"},
-    {"id": "p1", "bloque": "Perspectivas", "peso": 0.05, "texto": "¿La empresa y su sector tienen potencial para seguir creciendo a 10 años vista?"},
-    {"id": "p2", "bloque": "Perspectivas", "peso": 0.03, "texto": "¿Está libre de riesgos graves a la vista?", "ayuda": "Regulación, litigios, dependencia de un cliente, un producto o un país."},
-    {"id": "t1", "bloque": "Técnico", "peso": 0.05, "respuesta": "caida", "auto": "caida52", "texto": "¿Cuánto ha caído el precio desde su máximo de las últimas 52 semanas?"},
-    {"id": "t2", "bloque": "Técnico", "peso": 0.04, "texto": "¿El precio está en una zona de soporte relevante?", "ayuda": "Un nivel donde antes dejó de caer. Márcalo en el gráfico de la pestaña Técnico."},
-    {"id": "t3", "bloque": "Técnico", "peso": 0.04, "respuesta": "rsi", "auto": "rsi_mensual", "texto": "¿En qué nivel está el RSI mensual?"},
-    {"id": "t4", "bloque": "Técnico", "peso": 0.04, "respuesta": "mm200", "auto": "mm200", "texto": "¿Dónde está el precio respecto a su media móvil de 200 sesiones?"},
-    {"id": "t5", "bloque": "Técnico", "peso": 0.03, "auto": "minimos", "texto": "¿Ha dejado de marcar mínimos cada vez más bajos (la caída se está frenando)?", "ayuda": "Compara el mínimo del último mes con el del mes anterior."},
-    {"id": "m1", "bloque": "Macroeconómico", "peso": 0.05, "auto": "regimen", "texto": "¿El crecimiento, la inflación y los tipos de interés acompañan?", "ayuda": "Régimen Goldilocks o reflación en la pestaña Macro."},
-    {"id": "m2", "bloque": "Macroeconómico", "peso": 0.05, "auto": "recesion", "texto": "¿El entorno está libre de tensiones importantes (riesgo de recesión bajo)?", "ayuda": "Panel de riesgo de recesión con 0-1 señales activas."},
-    {"id": "m3", "bloque": "Macroeconómico", "peso": 0.05, "auto": "liquidez", "texto": "¿La liquidez es favorable (bancos centrales bajando o manteniendo tipos)?"},
-    {"id": "c1", "bloque": "Cartera y psicología", "peso": 0.06, "eliminatoria": true, "texto": "Si el precio cayera un 30 %, ¿seguirías cómodo e incluso comprarías más?"},
-    {"id": "c2", "bloque": "Cartera y psicología", "peso": 0.04, "texto": "¿Tienes escrita la tesis y el nivel o dato que la invalidaría?"},
-    {"id": "c3", "bloque": "Cartera y psicología", "peso": 0.05, "texto": "¿Esta compra mejora la diversificación de tu cartera?", "ayuda": "No añade más peso a un sector o país que ya está muy cargado."}
+    {
+     "id": "n1",
+     "bloque": "Negocio y calidad",
+     "peso": 0.04,
+     "eliminatoria": true,
+     "texto": "¿Entiendes cómo gana dinero la empresa y podrías explicarlo en dos frases?",
+     "ayuda": "Qué vende, a quién y por qué le compran a ella."
+    },
+    {
+     "id": "n2",
+     "bloque": "Negocio y calidad",
+     "peso": 0.05,
+     "texto": "¿Tiene una ventaja competitiva clara y duradera?",
+     "ayuda": "Marca, patentes, efecto red, costes más bajos o clientes a los que les cuesta cambiar."
+    },
+    {
+     "id": "n3",
+     "bloque": "Negocio y calidad",
+     "peso": 0.04,
+     "texto": "¿Han crecido sus ventas y beneficios de forma constante en los últimos 5 años?",
+     "ayuda": "Sin depender de un solo año excepcional.",
+     "auto": "crecimiento"
+    },
+    {
+     "id": "n4",
+     "bloque": "Negocio y calidad",
+     "peso": 0.03,
+     "texto": "¿Sus márgenes son estables o crecientes y mejores que los de su sector?",
+     "auto": "margenes"
+    },
+    {
+     "id": "n5",
+     "bloque": "Negocio y calidad",
+     "peso": 0.02,
+     "texto": "¿Gana más de lo que le cuesta su capital (ROIC por encima del 10 % de forma sostenida)?",
+     "auto": "roic"
+    },
+    {
+     "id": "n6",
+     "bloque": "Negocio y calidad",
+     "peso": 0.02,
+     "texto": "¿La dirección es fiable y está alineada con el accionista?",
+     "ayuda": "Tiene acciones propias, buen historial invirtiendo el dinero de la empresa, sin escándalos."
+    },
+    {
+     "id": "s1",
+     "bloque": "Solidez financiera",
+     "peso": 0.06,
+     "eliminatoria": true,
+     "texto": "¿Podría aguantar 2 años de crisis sin ingresos con su caja y sin pedir dinero?",
+     "ayuda": "Referencia: deuda neta / EBITDA por debajo de 2,5 veces.",
+     "auto": "solvencia"
+    },
+    {
+     "id": "s2",
+     "bloque": "Solidez financiera",
+     "peso": 0.04,
+     "texto": "¿Genera flujo de caja libre positivo año tras año?",
+     "auto": "fcf"
+    },
+    {
+     "id": "v1",
+     "bloque": "Valoración",
+     "peso": 0.05,
+     "texto": "¿El PER (o EV/EBITDA) está por debajo o cerca de su media de los últimos 5-10 años?",
+     "auto": "per_historico"
+    },
+    {
+     "id": "v2",
+     "bloque": "Valoración",
+     "peso": 0.04,
+     "texto": "¿Cotiza con descuento o en línea frente a empresas comparables de su sector?"
+    },
+    {
+     "id": "v3",
+     "bloque": "Valoración",
+     "peso": 0.03,
+     "texto": "¿La rentabilidad por flujo de caja libre es atractiva (más del 4 %) o el crecimiento esperado la justifica?",
+     "auto": "fcf_yield"
+    },
+    {
+     "id": "p1",
+     "bloque": "Perspectivas",
+     "peso": 0.05,
+     "texto": "¿La empresa y su sector tienen potencial para seguir creciendo a 10 años vista?"
+    },
+    {
+     "id": "p2",
+     "bloque": "Perspectivas",
+     "peso": 0.03,
+     "texto": "¿Está libre de riesgos graves a la vista?",
+     "ayuda": "Regulación, litigios, dependencia de un cliente, un producto o un país."
+    },
+    {
+     "id": "t1",
+     "bloque": "Técnico",
+     "peso": 0.05,
+     "respuesta": "caida",
+     "auto": "caida52",
+     "texto": "¿Cuánto ha caído el precio desde su máximo de las últimas 52 semanas?"
+    },
+    {
+     "id": "t2",
+     "bloque": "Técnico",
+     "peso": 0.04,
+     "texto": "¿El precio está en una zona de soporte relevante?",
+     "ayuda": "Un nivel donde antes dejó de caer. Márcalo en el gráfico de la pestaña Técnico."
+    },
+    {
+     "id": "t3",
+     "bloque": "Técnico",
+     "peso": 0.04,
+     "respuesta": "rsi",
+     "auto": "rsi_mensual",
+     "texto": "¿En qué nivel está el RSI mensual?"
+    },
+    {
+     "id": "t4",
+     "bloque": "Técnico",
+     "peso": 0.04,
+     "respuesta": "mm200",
+     "auto": "mm200",
+     "texto": "¿Dónde está el precio respecto a su media móvil de 200 sesiones?"
+    },
+    {
+     "id": "t5",
+     "bloque": "Técnico",
+     "peso": 0.03,
+     "auto": "minimos",
+     "texto": "¿Ha dejado de marcar mínimos cada vez más bajos (la caída se está frenando)?",
+     "ayuda": "Compara el mínimo del último mes con el del mes anterior."
+    },
+    {
+     "id": "m1",
+     "bloque": "Macroeconómico",
+     "peso": 0.05,
+     "auto": "regimen",
+     "texto": "¿El crecimiento, la inflación y los tipos de interés acompañan?",
+     "ayuda": "Régimen Goldilocks o reflación en la pestaña Macro."
+    },
+    {
+     "id": "m2",
+     "bloque": "Macroeconómico",
+     "peso": 0.05,
+     "auto": "recesion",
+     "texto": "¿El entorno está libre de tensiones importantes (riesgo de recesión bajo)?",
+     "ayuda": "Panel de riesgo de recesión con 0-1 señales activas."
+    },
+    {
+     "id": "m3",
+     "bloque": "Macroeconómico",
+     "peso": 0.05,
+     "auto": "liquidez",
+     "texto": "¿La liquidez es favorable (bancos centrales bajando o manteniendo tipos)?"
+    },
+    {
+     "id": "c1",
+     "bloque": "Cartera y psicología",
+     "peso": 0.06,
+     "eliminatoria": true,
+     "texto": "Si el precio cayera un 30 %, ¿seguirías cómodo e incluso comprarías más?"
+    },
+    {
+     "id": "c2",
+     "bloque": "Cartera y psicología",
+     "peso": 0.04,
+     "texto": "¿Tienes escrita la tesis y el nivel o dato que la invalidaría?"
+    },
+    {
+     "id": "c3",
+     "bloque": "Cartera y psicología",
+     "peso": 0.05,
+     "texto": "¿Esta compra mejora la diversificación de tu cartera?",
+     "ayuda": "No añade más peso a un sector o país que ya está muy cargado."
+    }
    ]
   },
   "rf": {
    "nombre": "Renta fija (bonos y fondos)",
    "titulo_excel": "INVESTMENT SCORE A LARGO PLAZO - RENTA FIJA",
    "hoja": "Investment Score_Renta Fija",
-   "tamano": {"favorable": 0.30, "moderada": 0.15, "texto": "por fondo o bono"},
+   "tamano": {
+    "favorable": 0.3,
+    "moderada": 0.15,
+    "texto": "por fondo o bono"
+   },
    "filtro": [
-    {"id": "f1", "texto": "¿Tienes un fondo de emergencia de al menos 6 meses de gastos, aparte de esta inversión?"},
-    {"id": "f2", "texto": "¿Sabes cuándo necesitarás este dinero y el plazo de la inversión encaja con esa fecha?"},
-    {"id": "f3", "texto": "Después de comprar, ¿este fondo o bono pesará menos del 30 % de tu cartera?"}
+    {
+     "id": "f1",
+     "texto": "¿Tienes un fondo de emergencia de al menos 6 meses de gastos, aparte de esta inversión?"
+    },
+    {
+     "id": "f2",
+     "texto": "¿Sabes cuándo necesitarás este dinero y el plazo de la inversión encaja con esa fecha?"
+    },
+    {
+     "id": "f3",
+     "texto": "Después de comprar, ¿este fondo o bono pesará menos del 30 % de tu cartera?"
+    }
    ],
    "preguntas": [
-    {"id": "q1", "bloque": "Calidad del emisor", "peso": 0.06, "eliminatoria": true, "texto": "¿Entiendes qué compras (emisor, país, tipo de deuda o qué contiene el fondo)?"},
-    {"id": "q2", "bloque": "Calidad del emisor", "peso": 0.12, "texto": "¿La calidad crediticia es grado de inversión (BBB- o superior)?"},
-    {"id": "q3", "bloque": "Calidad del emisor", "peso": 0.06, "texto": "¿El emisor está libre de rebajas de rating o noticias negativas recientes?"},
-    {"id": "q4", "bloque": "Calidad del emisor", "peso": 0.06, "texto": "¿Está bien diversificado (fondo con muchos emisores) o el emisor es muy solvente (bono)?"},
-    {"id": "r1", "bloque": "Rentabilidad y costes", "peso": 0.10, "texto": "¿La rentabilidad a vencimiento (TIR) supera la inflación esperada?"},
-    {"id": "r2", "bloque": "Rentabilidad y costes", "peso": 0.08, "texto": "¿La TIR actual está por encima de su media de los últimos 5 años?"},
-    {"id": "r3", "bloque": "Rentabilidad y costes", "peso": 0.07, "texto": "¿Los costes son bajos (TER por debajo del 0,30 %)?"},
-    {"id": "d1", "bloque": "Tipos y plazo", "peso": 0.10, "texto": "¿La duración encaja con tu horizonte (igual o menor que los años que no necesitarás el dinero)?"},
-    {"id": "d2", "bloque": "Tipos y plazo", "peso": 0.06, "texto": "¿Está en euros o con la divisa cubierta?"},
-    {"id": "d3", "bloque": "Tipos y plazo", "peso": 0.04, "texto": "¿Se puede vender con facilidad (fondo de más de 100 millones o bono con mercado líquido)?"},
-    {"id": "m1", "bloque": "Macroeconómico", "peso": 0.05, "auto": "liquidez", "texto": "¿Se espera que los bancos centrales bajen o mantengan los tipos de interés?"},
-    {"id": "m2", "bloque": "Macroeconómico", "peso": 0.05, "auto": "credito", "texto": "¿Los diferenciales de crédito están estables, sin tensiones?"},
-    {"id": "c1", "bloque": "Cartera y psicología", "peso": 0.07, "eliminatoria": true, "texto": "Si el valor cayera un 10 %, ¿seguirías cómodo manteniéndolo hasta su vencimiento u horizonte?"},
-    {"id": "c2", "bloque": "Cartera y psicología", "peso": 0.04, "texto": "¿Tienes escrito por qué compras y en qué caso venderías?"},
-    {"id": "c3", "bloque": "Cartera y psicología", "peso": 0.04, "texto": "¿Encaja con el peso de renta fija que te corresponde según tu perfil?"}
+    {
+     "id": "q1",
+     "bloque": "Calidad del emisor",
+     "peso": 0.06,
+     "eliminatoria": true,
+     "texto": "¿Entiendes qué compras (emisor, país, tipo de deuda o qué contiene el fondo)?"
+    },
+    {
+     "id": "q2",
+     "bloque": "Calidad del emisor",
+     "peso": 0.12,
+     "texto": "¿La calidad crediticia es grado de inversión (BBB- o superior)?"
+    },
+    {
+     "id": "q3",
+     "bloque": "Calidad del emisor",
+     "peso": 0.06,
+     "texto": "¿El emisor está libre de rebajas de rating o noticias negativas recientes?"
+    },
+    {
+     "id": "q4",
+     "bloque": "Calidad del emisor",
+     "peso": 0.06,
+     "texto": "¿Está bien diversificado (fondo con muchos emisores) o el emisor es muy solvente (bono)?"
+    },
+    {
+     "id": "r1",
+     "bloque": "Rentabilidad y costes",
+     "peso": 0.1,
+     "texto": "¿La rentabilidad a vencimiento (TIR) supera la inflación esperada?"
+    },
+    {
+     "id": "r2",
+     "bloque": "Rentabilidad y costes",
+     "peso": 0.08,
+     "texto": "¿La TIR actual está por encima de su media de los últimos 5 años?"
+    },
+    {
+     "id": "r3",
+     "bloque": "Rentabilidad y costes",
+     "peso": 0.07,
+     "texto": "¿Los costes son bajos (TER por debajo del 0,30 %)?"
+    },
+    {
+     "id": "d1",
+     "bloque": "Tipos y plazo",
+     "peso": 0.1,
+     "texto": "¿La duración encaja con tu horizonte (igual o menor que los años que no necesitarás el dinero)?"
+    },
+    {
+     "id": "d2",
+     "bloque": "Tipos y plazo",
+     "peso": 0.06,
+     "texto": "¿Está en euros o con la divisa cubierta?"
+    },
+    {
+     "id": "d3",
+     "bloque": "Tipos y plazo",
+     "peso": 0.04,
+     "texto": "¿Se puede vender con facilidad (fondo de más de 100 millones o bono con mercado líquido)?"
+    },
+    {
+     "id": "m1",
+     "bloque": "Macroeconómico",
+     "peso": 0.05,
+     "auto": "liquidez",
+     "texto": "¿Se espera que los bancos centrales bajen o mantengan los tipos de interés?"
+    },
+    {
+     "id": "m2",
+     "bloque": "Macroeconómico",
+     "peso": 0.05,
+     "auto": "credito",
+     "texto": "¿Los diferenciales de crédito están estables, sin tensiones?"
+    },
+    {
+     "id": "c1",
+     "bloque": "Cartera y psicología",
+     "peso": 0.07,
+     "eliminatoria": true,
+     "texto": "Si el valor cayera un 10 %, ¿seguirías cómodo manteniéndolo hasta su vencimiento u horizonte?"
+    },
+    {
+     "id": "c2",
+     "bloque": "Cartera y psicología",
+     "peso": 0.04,
+     "texto": "¿Tienes escrito por qué compras y en qué caso venderías?"
+    },
+    {
+     "id": "c3",
+     "bloque": "Cartera y psicología",
+     "peso": 0.04,
+     "texto": "¿Encaja con el peso de renta fija que te corresponde según tu perfil?"
+    }
    ]
   }
  }

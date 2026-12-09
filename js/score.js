@@ -125,6 +125,16 @@
         }
       }
     }
+    // fundamental: cuentas anuales de la empresa (data/fundamental/)
+    if (activo && activo.startsWith("tec:") && window.EstudioRatios) {
+      try {
+        const r = await fetch(`data/fundamental/${activo.slice(4)}.json`, { cache: "no-cache" });
+        if (r.ok) {
+          const ratios = window.EstudioRatios.calcular(await r.json());
+          Object.entries(window.EstudioRatios.sugerencias(ratios)).forEach(([k, v]) => { if (autos.has(k)) out[k] = v; });
+        }
+      } catch (e) { /* sin cuentas de esta empresa */ }
+    }
     // macro (EE. UU., la referencia de los mercados globales)
     if (macro) {
       const reg = macro.regimen && macro.regimen.US;

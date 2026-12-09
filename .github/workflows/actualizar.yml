@@ -42,6 +42,11 @@ jobs:
           pip install --quiet yfinance
           python scripts/fetch_tecnico.py
 
+      - name: Descargar cuentas de las empresas
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: python scripts/fetch_fundamental.py
+
       - name: Leer noticias
         run: python scripts/fetch_noticias.py
 
