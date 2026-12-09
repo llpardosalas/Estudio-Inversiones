@@ -11,7 +11,8 @@
   const SECCIONES = [["contexto", "Contexto"], ["tesis", "Tesis"], ["favor", "Argumentos a favor"], ["riesgos", "Riesgos y qué me haría cambiar de opinión"], ["conclusion", "Conclusión"]];
   const SESGO = { alcista: "Alcista", bajista: "Bajista", neutral: "Neutral" };
   const HORIZONTE = { corto: "Corto plazo", medio: "Medio plazo", largo: "Largo plazo" };
-  const st = { filtro: "", texto: "", editando: null };
+  const st = { filtro: "", texto: "", editando: null, score: { tipo: "" } };
+  const copia = (o) => JSON.parse(JSON.stringify(o || {}));
   let memoria = null;
 
   // ------------------------------------------------------------ almacenamiento
@@ -91,6 +92,11 @@
     ["titulo", "tipo", "horizonte", "sesgo", "prediccion", "revision"].forEach((k) => { if (datos[k] != null) f.elements[k].value = datos[k]; });
     if (datos.confianza) f.elements.confianza.value = String(datos.confianza);
     SECCIONES.forEach(([k]) => { f.elements[k].value = (datos.secciones && datos.secciones[k]) || ""; });
+    st.score = datos.score && datos.score.tipo ? copia(datos.score) : { tipo: "" };
+    delete st.score.resultado;
+    $("#an-score-tipo").value = st.score.tipo || "";
+    $("#an-score-msg").textContent = "";
+    pintarScore();
     $("#an-editor-titulo").textContent = item ? "Editar análisis" : "Nuevo análisis";
     $("#an-borrador").textContent = borrador && !item ? "Recuperado el borrador sin guardar" : "";
     $("#an-editor").hidden = false;
@@ -106,14 +112,55 @@
       titulo: v("titulo"), activo: f.elements.activo.value, tipo: v("tipo"), horizonte: v("horizonte"), sesgo: v("sesgo"),
       secciones: Object.fromEntries(SECCIONES.map(([k]) => [k, v(k)])),
       prediccion: v("prediccion"), revision: v("revision") || null, confianza: Number(f.elements.confianza.value),
+      score: st.score.tipo && window.EstudioScore && window.EstudioScore.config()
+        ? { ...copia(st.score), resultado: resumenScore() } : null,
     };
   }
 
-  // borrador automático mientras escribes un análisis nuevo
-  $("#an-form").addEventListener("input", () => {
+  // ------------------------------------------------------------ Investment Score dentro del editor
+  function resumenScore() {
+    const r = window.EstudioScore.calcular(st.score.tipo, st.score);
+    return { score: r.score, veredicto: r.veredicto, detalle: r.detalle, tamano: r.tamano, bloques: r.bloques };
+  }
+  function guardarBorrador() {
     if (st.editando) return;
     try { localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(leerFormulario())); $("#an-borrador").textContent = "Borrador guardado"; } catch (e) { /* nada */ }
+  }
+  function pintarScore() {
+    if (!window.EstudioScore) return;
+    window.EstudioScore.pintar($("#an-score"), st.score, guardarBorrador);
+    $("#an-score-auto").hidden = !st.score.tipo;
+  }
+  async function autoScore(soloVacias) {
+    if (!st.score.tipo) return;
+    const activo = $("#an-form select[name=activo]").value;
+    const n = await window.EstudioScore.autorrellenar(st.score, activo, soloVacias);
+    const sinActivo = !activo.startsWith("tec:") && st.score.tipo === "rv";
+    $("#an-score-msg").textContent = n
+      ? `${n} respuestas rellenadas con datos de la web; revísalas.${sinActivo ? " Para las técnicas, elige un activo de la pestaña Técnico." : ""}`
+      : sinActivo ? "Para rellenar las preguntas técnicas, elige un activo de la pestaña Técnico." : "No hay datos nuevos que rellenar.";
+    pintarScore();
+    guardarBorrador();
+  }
+  $("#an-score-tipo").addEventListener("change", async (e) => {
+    const tipo = e.target.value;
+    st.score = tipo === st.score.tipo ? st.score : { tipo, filtro: {}, respuestas: {}, datos: {} };
+    $("#an-score-msg").textContent = "";
+    pintarScore();
+    if (tipo) await autoScore(true);
   });
+  $("#an-score-auto").addEventListener("click", () => autoScore(false));
+  $("#an-form select[name=activo]").addEventListener("change", async (e) => {
+    if (!st.score.tipo && e.target.value.startsWith("tec:")) {
+      $("#an-score-tipo").value = "rv";
+      st.score = { tipo: "rv", filtro: {}, respuestas: {}, datos: {} };
+      pintarScore();
+    }
+    if (st.score.tipo) await autoScore(true);
+  });
+
+  // borrador automático mientras escribes un análisis nuevo
+  $("#an-form").addEventListener("input", guardarBorrador);
 
   $("#an-form").addEventListener("submit", (ev) => {
     ev.preventDefault();
@@ -161,6 +208,13 @@
     const meta = el("div", "an__meta");
     meta.append(el("span", null, `${nombreActivo(x.activo)} · ${x.tipo} · ${HORIZONTE[x.horizonte] || ""} · ${fmt(x.creado)}`));
     meta.append(el("span", `chip chip--${x.sesgo}`, SESGO[x.sesgo] || x.sesgo));
+    if (x.score && x.score.resultado) {
+      const r = x.score.resultado;
+      const txt = r.veredicto === "INCOMPLETO" ? "Score incompleto" : `Score ${nf(0).format(r.score * 100)} % · ${r.veredicto}`;
+      const c = el("span", `sc-veredicto sc-${r.veredicto.toLowerCase().replace(" ", "-")}`, txt);
+      c.title = [r.detalle, r.tamano].filter(Boolean).join(" · ");
+      meta.append(c);
+    }
     // evolución del precio desde el análisis
     const pa = precioActual(x.activo);
     if (x.precio_inicial && pa) {
@@ -182,10 +236,18 @@
     }
 
     const conTexto = SECCIONES.filter(([k]) => x.secciones && x.secciones[k]);
-    if (conTexto.length) {
+    const conScore = x.score && x.score.resultado && x.score.resultado.bloques;
+    if (conTexto.length || conScore) {
       const det = el("details");
       det.append(el("summary", null, "Leer el análisis"));
       const cuerpo = el("div", "an__cuerpo");
+      if (conScore) {
+        const d = el("div");
+        d.append(el("h4", null, "Investment Score por bloques"));
+        d.append(el("p", null, x.score.resultado.bloques.map((b) => `${b.nombre}: ${b.pct == null ? "—" : nf(0).format(b.pct * 100) + " %"}`).join(" · ")));
+        if (x.score.resultado.tamano) d.append(el("p", "muted", x.score.resultado.tamano));
+        cuerpo.append(d);
+      }
       conTexto.forEach(([k, t]) => { const d = el("div"); d.append(el("h4", null, t), el("p", null, x.secciones[k])); cuerpo.append(d); });
       det.append(cuerpo);
       li.append(det);
@@ -222,23 +284,46 @@
     const box = $("#calibracion");
     box.replaceChildren();
     const evaluadas = leer().filter((h) => h.resultado === "acertada" || h.resultado === "fallada");
-    if (!evaluadas.length) { box.append(el("p", "muted small", "Cuando evalúes hipótesis verás aquí tu porcentaje de acierto por nivel de confianza.")); return; }
-    const t = el("table", "tabla");
-    const thead = el("tr");
-    ["Confianza", "Evaluadas", "Acertadas", "% acierto", "Lectura"].forEach((x) => thead.append(el("th", null, x)));
-    t.append(thead);
-    [50, 60, 70, 80, 90].forEach((c) => {
-      const grupo = evaluadas.filter((h) => Number(h.confianza) === c);
-      if (!grupo.length) return;
-      const ok = grupo.filter((h) => h.resultado === "acertada").length;
-      const pct = Math.round((100 * ok) / grupo.length);
-      const lectura = grupo.length < 5 ? "pocas todavía" : pct < c - 10 ? "exceso de confianza" : pct > c + 10 ? "falta de confianza" : "bien calibrado";
-      const tr = el("tr");
-      [`${c} %`, grupo.length, ok, `${pct} %`, lectura].forEach((x) => tr.append(el("td", null, String(x))));
-      t.append(tr);
-    });
-    const total = evaluadas.filter((h) => h.resultado === "acertada").length;
-    box.append(t, el("p", "muted small", `Total: ${total} de ${evaluadas.length} acertadas (${Math.round((100 * total) / evaluadas.length)} %).`));
+    if (!evaluadas.length) {
+      box.append(el("p", "muted small", "Cuando evalúes hipótesis verás aquí tu porcentaje de acierto por nivel de confianza."));
+    } else {
+      const t = el("table", "tabla");
+      const thead = el("tr");
+      ["Confianza", "Evaluadas", "Acertadas", "% acierto", "Lectura"].forEach((x) => thead.append(el("th", null, x)));
+      t.append(thead);
+      [50, 60, 70, 80, 90].forEach((c) => {
+        const grupo = evaluadas.filter((h) => Number(h.confianza) === c);
+        if (!grupo.length) return;
+        const ok = grupo.filter((h) => h.resultado === "acertada").length;
+        const pct = Math.round((100 * ok) / grupo.length);
+        const lectura = grupo.length < 5 ? "pocas todavía" : pct < c - 10 ? "exceso de confianza" : pct > c + 10 ? "falta de confianza" : "bien calibrado";
+        const tr = el("tr");
+        [`${c} %`, grupo.length, ok, `${pct} %`, lectura].forEach((x) => tr.append(el("td", null, String(x))));
+        t.append(tr);
+      });
+      const total = evaluadas.filter((h) => h.resultado === "acertada").length;
+      box.append(t, el("p", "muted small", `Total: ${total} de ${evaluadas.length} acertadas (${Math.round((100 * total) / evaluadas.length)} %).`));
+    }
+    // aprendizaje: ¿acierta más el análisis cuando el Investment Score es favorable?
+    const conScore = leer().filter((h) => h.score && h.score.resultado && h.score.resultado.veredicto !== "INCOMPLETO");
+    if (conScore.length) {
+      const t2 = el("table", "tabla");
+      const h2 = el("tr");
+      ["Resultado del score", "Análisis", "Hipótesis acertadas", "Variación media del precio"].forEach((x) => h2.append(el("th", null, x)));
+      t2.append(h2);
+      ["FAVORABLE", "MODERADA", "DESFAVORABLE", "NO APTO"].forEach((v) => {
+        const g = conScore.filter((h) => h.score.resultado.veredicto === v);
+        if (!g.length) return;
+        const ev = g.filter((h) => h.resultado === "acertada" || h.resultado === "fallada");
+        const ok = ev.filter((h) => h.resultado === "acertada").length;
+        const cambios = g.map((h) => { const pa = precioActual(h.activo); return h.precio_inicial && pa ? (pa.valor / h.precio_inicial.valor - 1) * 100 : null; }).filter((c) => c != null);
+        const media = cambios.length ? cambios.reduce((a, b) => a + b, 0) / cambios.length : null;
+        const tr = el("tr");
+        [v, g.length, ev.length ? `${ok} de ${ev.length}` : "—", media == null ? "—" : `${media >= 0 ? "+" : ""}${nf(1).format(media)} %`].forEach((c) => tr.append(el("td", null, String(c))));
+        t2.append(tr);
+      });
+      box.append(el("h4", "sc-subtitulo", "Según el Investment Score"), t2);
+    }
   }
 
   // ------------------------------------------------------------ filtros, exportar e importar

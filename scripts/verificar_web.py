@@ -84,6 +84,12 @@ try:
         pg.click("#an-nuevo")
         pg.fill("#an-form input[name=titulo]", "Prueba automática: Nvidia tras la corrección")
         pg.select_option("#an-form select[name=activo]", "tec:nvda")
+        pg.wait_for_timeout(2500)
+        resultado["comprobaciones"]["score_tipo"] = pg.input_value("#an-score-tipo")
+        resultado["comprobaciones"]["score_autorrelleno"] = pg.text_content("#an-score-msg")
+        resultado["comprobaciones"]["score_datos"] = [t for t in pg.locator(".sc-dato").all_text_contents() if t]
+        resultado["comprobaciones"]["score_mini"] = pg.text_content(".sc-mini")
+        captura(pg, "score_editor", full_page=False)
         pg.select_option("#an-form select[name=sesgo]", "alcista")
         pg.fill("#an-form textarea[name=tesis]", "Texto de prueba de la verificación automática.")
         pg.fill("#an-form input[name=prediccion]", "Hipótesis de prueba")

@@ -143,6 +143,19 @@
           <label>Sesgo
             <select name="sesgo"><option value="alcista">Alcista</option><option value="neutral" selected>Neutral</option><option value="bajista">Bajista</option></select>
           </label>
+          <fieldset class="form__wide score-box" id="an-score-box">
+            <legend>Investment Score <span class="ayuda">primer vistazo: responde antes de desarrollar el análisis</span></legend>
+            <div class="acciones score-barra">
+              <select id="an-score-tipo" aria-label="Tipo de cuestionario">
+                <option value="">Sin cuestionario</option>
+                <option value="rv">Renta variable (acciones)</option>
+                <option value="rf">Renta fija (bonos y fondos)</option>
+              </select>
+              <button class="btn" type="button" id="an-score-auto">Rellenar con datos</button>
+              <span class="muted small" id="an-score-msg"></span>
+            </div>
+            <div id="an-score"></div>
+          </fieldset>
           <label class="form__wide">Contexto <span class="ayuda">¿Qué está pasando? Datos macro, noticias, situación del activo.</span>
             <textarea name="contexto" rows="3"></textarea>
           </label>
@@ -273,6 +286,7 @@
   <script src="js/app.js"></script>
   <script src="js/tecnico.js"></script>
   <script src="js/noticias.js"></script>
+  <script src="js/score.js"></script>
   <script src="js/analisis.js"></script>
 </body>
 </html>
