@@ -53,7 +53,7 @@
     ["ROIC medio", (r) => [pct(r.roic_medio), r.roic_medio >= 0.15 ? "pos" : r.roic_medio < 0.08 ? "neg" : ""]],
     ["Deuda neta / EBITDA", (r) => [r.ebitda_negativo ? "EBITDA < 0" : ok(r.dn_ebitda) && r.dn_ebitda <= 0 ? "Caja neta" : veces(r.dn_ebitda), r.ebitda_negativo || r.dn_ebitda > 3 ? "neg" : ok(r.dn_ebitda) && r.dn_ebitda <= 1.5 ? "pos" : ""]],
     ["Rent. FCF", (r) => [pct(r.fcf_yield), r.fcf_yield >= 0.05 ? "pos" : ok(r.fcf_yield) && r.fcf_yield < 0.02 ? "neg" : ""]],
-    ["PER (vs su media)", (r) => [ok(r.per) ? `${nf(1).format(r.per)}${ok(r.per_vs_medio) ? ` (${r.per_vs_medio >= 0 ? "+" : ""}${nf(0).format(r.per_vs_medio * 100)} %)` : ""}` : "—", r.per_vs_medio <= -0.10 ? "pos" : r.per_vs_medio >= 0.25 ? "neg" : ""]],
+    ["PER (vs su mediana)", (r) => [ok(r.per) ? `${nf(1).format(r.per)}${ok(r.per_vs_medio) ? ` (${r.per_vs_medio >= 0 ? "+" : ""}${nf(0).format(r.per_vs_medio * 100)} %)` : ""}` : "—", r.per_vs_medio <= -0.10 ? "pos" : r.per_vs_medio >= 0.25 ? "neg" : ""]],
     ["EV / EBITDA", (r) => [veces(r.ev_ebitda), r.ev_ebitda > 25 ? "neg" : ""]],
     ["Calidad", null], ["Solidez", null], ["Valoración", null],
   ];
@@ -170,7 +170,7 @@
     const actuales = [
       ["Capitalización", ok(r.capitalizacion) ? `${milM(r.capitalizacion)} mil M ${f.moneda}` : "—"],
       ["PER actual", ok(r.per) ? nf(1).format(r.per) : "—"],
-      ["PER medio del periodo", ok(r.per_medio) ? nf(1).format(r.per_medio) : "—"],
+      ["PER mediano del periodo", ok(r.per_medio) ? nf(1).format(r.per_medio) : "—"],
       ["PER esperado (Yahoo)", ok(f.per_futuro) ? nf(1).format(f.per_futuro) : "—"],
       ["EV / EBITDA", veces(r.ev_ebitda)],
       ["Rentabilidad por FCF", pct(r.fcf_yield)],

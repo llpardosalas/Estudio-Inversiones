@@ -8,6 +8,7 @@
   const ok = (x) => typeof x === "number" && isFinite(x);
   const div = (a, b) => (ok(a) && ok(b) && b !== 0 ? a / b : null);
   const media = (xs) => { const v = xs.filter(ok); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const mediana = (xs) => { const v = xs.filter(ok).sort((a, b) => a - b); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
   const cagr = (a, b, n) => (ok(a) && ok(b) && a > 0 && b > 0 && n > 0 ? Math.pow(b / a, 1 / n) - 1 : null);
 
   function calcular(f) {
@@ -54,7 +55,7 @@
     r.capitalizacion = f.capitalizacion || (ok(f.precio) && ok(f.acciones) ? f.precio * f.acciones : null);
     if (r.misma_moneda) {
       r.per = f.per_ttm || (u.bpa > 0 ? div(f.precio, u.bpa) : (u.beneficio > 0 ? div(r.capitalizacion, u.beneficio) : null));
-      r.per_medio = media(r.porAno.map((a) => a.per));
+      r.per_medio = mediana(r.porAno.map((a) => a.per)); // mediana: un año de beneficio anómalo no la distorsiona
       r.per_vs_medio = ok(r.per) && ok(r.per_medio) ? r.per / r.per_medio - 1 : null;
       r.ev = ok(r.capitalizacion) ? r.capitalizacion + (r.deuda_neta || 0) : null;
       r.ev_ebitda = u.ebitda > 0 ? div(r.ev, u.ebitda) : null;
@@ -98,8 +99,8 @@
     }
     if (!r.misma_moneda) alertas.push("Las cuentas y la cotización están en monedas distintas: no se calculan ratios de valoración.");
     if (ok(r.per_vs_medio)) {
-      if (r.per_vs_medio <= -0.10) { fuertes.push(`El PER (${nx(r.per)}) está un ${pc(-r.per_vs_medio, 0)} por debajo de su media de ${r.anos} años (${nx(r.per_medio)}).`); sumar("valoracion", 1); }
-      else if (r.per_vs_medio >= 0.25) { debiles.push(`El PER (${nx(r.per)}) está un ${pc(r.per_vs_medio, 0)} por encima de su media de ${r.anos} años (${nx(r.per_medio)}).`); sumar("valoracion", -1); }
+      if (r.per_vs_medio <= -0.10) { fuertes.push(`El PER (${nx(r.per)}) está un ${pc(-r.per_vs_medio, 0)} por debajo de su mediana de ${r.anos} años (${nx(r.per_medio)}).`); sumar("valoracion", 1); }
+      else if (r.per_vs_medio >= 0.25) { debiles.push(`El PER (${nx(r.per)}) está un ${pc(r.per_vs_medio, 0)} por encima de su mediana de ${r.anos} años (${nx(r.per_medio)}).`); sumar("valoracion", -1); }
     }
     if (ok(r.fcf_yield)) {
       if (r.fcf_yield >= 0.05) { fuertes.push(`Rentabilidad por flujo de caja libre del ${pc(r.fcf_yield)}.`); sumar("valoracion", 1); }
@@ -131,7 +132,7 @@
     if (r.ebitda_negativo) s.solvencia = { v: "No", dato: "EBITDA negativo" };
     else if (ok(r.dn_ebitda)) s.solvencia = { v: r.dn_ebitda < 1.5 ? "Sí" : r.dn_ebitda < 2.5 ? "Puede" : "No", dato: r.dn_ebitda <= 0 ? "caja neta (más caja que deuda)" : `deuda neta / EBITDA ${nx(r.dn_ebitda)} veces` };
     if (r.fcf_con_dato) s.fcf = { v: r.fcf_positivos === r.fcf_con_dato ? "Sí" : r.fcf_positivos > r.fcf_con_dato / 2 ? "Puede" : "No", dato: `flujo de caja libre positivo ${r.fcf_positivos} de ${r.fcf_con_dato} años` };
-    if (ok(r.per_vs_medio)) s.per_historico = { v: r.per_vs_medio <= 0.05 ? "Sí" : r.per_vs_medio <= 0.25 ? "Puede" : "No", dato: `PER ${nx(r.per)} frente a ${nx(r.per_medio)} de media en ${r.anos} años` };
+    if (ok(r.per_vs_medio)) s.per_historico = { v: r.per_vs_medio <= 0.05 ? "Sí" : r.per_vs_medio <= 0.25 ? "Puede" : "No", dato: `PER ${nx(r.per)} frente a ${nx(r.per_medio)} de mediana en ${r.anos} años` };
     if (ok(r.fcf_yield)) s.fcf_yield = { v: r.fcf_yield > 0.04 ? "Sí" : r.fcf_yield > 0.025 ? "Puede" : "No", dato: `rentabilidad por flujo de caja libre ${pc(r.fcf_yield)}` };
     return s;
   }
