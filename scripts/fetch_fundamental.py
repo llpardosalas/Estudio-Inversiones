@@ -157,7 +157,8 @@ def main(descargar=None):
                 json.dump(f, fh, ensure_ascii=False, separators=(",", ":"))
             ult = f["anos"][-1]
             print(f"{'OK' if estado == 'ok' else 'ANTIG':<5} {a['id']:<8} {len(f['anos'])} ejercicios, último {ult['ejercicio']} · "
-                  f"ventas {ult['ventas']} · ebitda {ult['ebitda']} · fcf {ult['fcf']} · deuda {ult['deuda']} · caja {ult['caja']}")
+                  f"ventas {ult['ventas']} · ebitda {ult['ebitda']} · fcf {ult['fcf']} · deuda {ult['deuda']} · caja {ult['caja']} · "
+                  f"bpa {[e['bpa'] for e in f['anos']]} · precio_cierre {[e['precio_cierre'] for e in f['anos']]}")
         else:
             print(f"ERROR {a['id']:<8} {error}")
         lista.append({"id": a["id"], "nombre": a["nombre"], "ticker": a["ticker"], "estado": estado, "error": error})
