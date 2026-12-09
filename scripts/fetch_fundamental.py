@@ -59,7 +59,7 @@ def descargar_yahoo(ticker):
 
 
 def fila(tabla, nombres, col):
-    if tabla is None or tabla.empty:
+    if tabla is None or tabla.empty or col not in tabla.columns:
         return None
     for n in nombres:
         if n in tabla.index:
@@ -70,11 +70,10 @@ def fila(tabla, nombres, col):
 
 
 def ficha(activo, info, tablas, precios):
-    cols = set()
-    for t in tablas.values():
-        if t is not None and not t.empty:
-            cols |= set(t.columns)
-    cols = sorted(cols)[-5:]  # hasta 5 ejercicios, del más antiguo al más reciente
+    inc = tablas.get("income")
+    if inc is None or inc.empty:
+        raise RuntimeError("Yahoo no devuelve cuenta de resultados")
+    cols = sorted(inc.columns)[-5:]  # hasta 5 ejercicios, del más antiguo al más reciente
     if precios is not None and not precios.empty:
         precios = precios.copy()
         precios.index = pd.to_datetime(precios.index).tz_localize(None)
