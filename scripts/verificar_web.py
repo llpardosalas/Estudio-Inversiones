@@ -135,7 +135,7 @@ try:
         anadir("Renta variable", "Acción individual", "Microsoft", "MSFT", 10, 400, "USD", "EE. UU.", "Tecnología")
         anadir("Renta variable", "ETF/fondo indexado amplio", "iShares MSCI World", "IWDA.AS", 60, 95, "EUR", "Global")
         anadir("Criptomonedas", "Bitcoin", "Bitcoin", "BTC", 0.02, 60000, "EUR")
-        anadir("Monetario y liquidez", "Cuenta remunerada", "Cuenta", "", 2000, None, "EUR")
+        anadir("Monetario y liquidez", "Cuenta remunerada / efectivo", "Cuenta", "", 2000, None, "EUR")
         pg.wait_for_timeout(2000)
         resultado["comprobaciones"]["cartera_filas"] = pg.locator("#ca-tabla tbody tr").count()
         resultado["comprobaciones"]["cartera_kpis"] = pg.text_content("#ca-kpis")
