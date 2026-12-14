@@ -13,7 +13,7 @@
   const rango = (r) => (r[0] === r[1] ? pc(r[0], 0) : `${pc(r[0], 0)}-${pc(r[1], 0)}`);
   const CLAVE = "estudio.cartera.analisis.v1";
   const CATEGORIAS = [
-    ["rv", "Renta variable (total)"], ["satelites", "· de ella, satélites"], ["rf", "Renta fija"], ["liquidez", "Liquidez"],
+    ["rv", "Renta variable (total)"], ["etf", "· de ella, ETFs y fondos"], ["acciones", "· de ella, acciones individuales"], ["satelites", "· de ella, satélites"], ["rf", "Renta fija"], ["liquidez", "Liquidez"],
     ["oro", "Oro"], ["cripto", "Cripto"], ["otros", "Otros (derivados, inmobiliario, alternativos…)"],
   ];
   const PRIORIDAD = { alta: 3, media: 2, baja: 1 };
@@ -30,7 +30,7 @@
     const rec = (prioridad, que, porque, importe) => r.recomendaciones.push({ prioridad, que, porque, importe });
 
     // pesos por categoría del plan
-    const w = { rv: 0, satelites: 0, rf: 0, liquidez: 0, oro: 0, cripto: 0, otros: 0 };
+    const w = { rv: 0, etf: 0, acciones: 0, satelites: 0, rf: 0, liquidez: 0, oro: 0, cripto: 0, otros: 0 };
     v.filas.forEach((f) => {
       if (!ok(f.valor)) return;
       const sc = C.subclase(f.p.clase, f.p.subclase) || {};
@@ -38,6 +38,7 @@
       if (f.p.clase === "cripto" && f.p.subclase === "estable") g = "liquidez";
       w[g] = (w[g] || 0) + f.valor / total;
       if (f.p.clase === "rv" && sc.satelite) w.satelites += f.valor / total;
+      if (f.p.clase === "rv") w[f.p.subclase === "accion" ? "acciones" : "etf"] += f.valor / total;
     });
 
     // 1. asignación frente al perfil
@@ -46,11 +47,12 @@
     CATEGORIAS.forEach(([k, nombre]) => {
       const obj = perfil[k];
       const actual = w[k] || 0;
+      if (!obj && !pendiente) return;
       if (!obj) { r.asignacion.push({ k, nombre, actual, objetivo: null, estado: "sin objetivo", ajuste: 0 }); return; }
       let estado = "dentro", ajuste = 0;
       if (actual > obj[1] + 1e-9) { estado = "por encima"; ajuste = -(actual - obj[1]) * total; }
-      else if (actual < obj[0] - 1e-9 && !["satelites", "oro", "cripto", "otros"].includes(k)) { estado = "por debajo"; ajuste = (obj[0] - actual) * total; }
-      r.asignacion.push({ k, nombre, actual, objetivo: obj, estado, ajuste });
+      else if (actual < obj[0] - 1e-9) { estado = "por debajo"; ajuste = (obj[0] - actual) * total; }
+      r.asignacion.push({ k, nombre, actual, objetivo: obj, centro: perfil.centro ? perfil.centro[k] : null, estado, ajuste });
       if (estado === "por encima") rec(["rv", "rf", "cripto"].includes(k) ? "alta" : "media", `Reducir ${nombre.replace("· de ella, ", "").toLowerCase()} del ${pc(actual)} al ${pc(obj[1], 0)} como máximo`, `Tu perfil ${perfil.nombre.toLowerCase()} marca ${rango(obj)}. Supone mover unos ${eur(-ajuste)} hacia las categorías que están por debajo, empezando por las aportaciones nuevas.`, -ajuste);
       if (estado === "por debajo") rec("media", `Aumentar ${nombre.toLowerCase()} del ${pc(actual)} al ${pc(obj[0], 0)} como mínimo`, `Tu perfil ${perfil.nombre.toLowerCase()} marca ${rango(obj)}. Faltan unos ${eur(ajuste)}; lo más eficiente es destinar ahí las próximas aportaciones.`, ajuste);
     });
@@ -208,7 +210,7 @@
     t.append(h);
     r.asignacion.forEach((a) => {
       const tr = el("tr");
-      tr.append(el("td", null, a.nombre), el("td", null, pc(a.actual)), el("td", null, a.objetivo ? rango(a.objetivo) : "por definir"));
+      tr.append(el("td", null, a.nombre), el("td", null, pc(a.actual)), el("td", null, a.objetivo ? (ok(a.centro) ? `${pc(a.centro, 0)} (${rango(a.objetivo)})` : rango(a.objetivo)) : "por definir"));
       tr.append(el("td", a.estado === "dentro" ? "pos" : a.objetivo ? "neg" : "muted", a.estado));
       tr.append(el("td", null, a.ajuste ? `${a.ajuste > 0 ? "+" : "−"}${eur(Math.abs(a.ajuste))}` : "—"));
       t.append(tr);

@@ -71,7 +71,7 @@
   "conservador": {"nombre": "Conservador", "rv": [0.20, 0.35], "rf": [0.50, 0.70], "liquidez": [0.05, 0.15], "satelites": [0, 0.05], "oro": [0, 0.05], "cripto": [0, 0], "otros": [0, 0.05]},
   "moderado": {"nombre": "Moderado", "rv": [0.40, 0.60], "rf": [0.30, 0.50], "liquidez": [0.05, 0.10], "satelites": [0.05, 0.15], "oro": [0, 0.07], "cripto": [0, 0.02], "otros": [0, 0.10]},
   "dinamico": {"nombre": "Dinámico", "rv": [0.70, 0.90], "rf": [0, 0.20], "liquidez": [0, 0.05], "satelites": [0.10, 0.30], "oro": [0, 0.10], "cripto": [0, 0.05], "otros": [0, 0.10]},
-  "pardo": {"nombre": "Pardo", "pendiente": true}
+  "pardo": {"nombre": "Pardo", "centro": {"rv": 0.40, "etf": 0.25, "acciones": 0.15, "rf": 0, "liquidez": 0.05, "oro": 0.05, "cripto": 0.50, "otros": 0}, "rv": [0.35, 0.45], "etf": [0.20, 0.30], "acciones": [0.10, 0.20], "rf": [0, 0.05], "liquidez": [0.03, 0.07], "oro": [0.03, 0.07], "cripto": [0.45, 0.55], "otros": [0, 0.05]}
  },
  "limites": {
   "valor": [0.10, 0.20],
