@@ -1,0 +1,13 @@
+{
+ "name": "Estudio · Inversiones",
+ "short_name": "Estudio",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#F4F5FB",
+ "theme_color": "#310859",
+ "icons": [
+  {"src": "img/icon-180.png", "sizes": "180x180", "type": "image/png"},
+  {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "img/logo.svg", "sizes": "any", "type": "image/svg+xml"}
+ ]
+}

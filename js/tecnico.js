@@ -15,7 +15,7 @@
   const INDICADORES = [
     { id: "sma20", nombre: "Media 20", color: "#8b5cf6", def: false },
     { id: "sma50", nombre: "Media 50", color: "#f59e0b", def: true },
-    { id: "sma200", nombre: "Media 200", color: "#2563eb", def: true },
+    { id: "sma200", nombre: "Media 200", color: "#233B97", def: true },
     { id: "boll", nombre: "Bandas de Bollinger (20, 2)", color: "#94a3b8", def: false },
     { id: "vol", nombre: "Volumen", color: "#94a3b8", def: true },
     { id: "rsi", nombre: "RSI (14)", color: "#8b5cf6", def: true },
@@ -249,7 +249,7 @@
     // medias y bandas en el gráfico principal
     if (prefs.sma20) lin("#8b5cf6").setData(puntos(f, sma(s.c, 20)));
     if (prefs.sma50) lin("#f59e0b", 1.5).setData(puntos(f, sma(s.c, 50)));
-    if (prefs.sma200) lin("#2563eb", 1.5).setData(puntos(f, sma(s.c, 200)));
+    if (prefs.sma200) lin("#233B97", 1.5).setData(puntos(f, sma(s.c, 200)));
     if (prefs.boll) {
       const b = bollinger(s.c);
       lin("#94a3b8", 1, 0, { lineStyle: LC.LineStyle.Dashed }).setData(puntos(f, b.sup));

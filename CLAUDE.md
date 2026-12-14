@@ -1,6 +1,7 @@
 # Estudio · Inversiones — notas para Claude
 
 - **Tras cada cambio publicado, dar al usuario el enlace directo a la parte cambiada**: https://llpardosalas.github.io/Estudio-Inversiones/ con `#macro`, `#tecnico`, `#fundamental` o `#analisis`.
+- Marca (provisional, el nombre puede cambiar): logo «C» (monograma E con barras crecientes) en `img/logo.svg`; iconos `img/icon-180.png` y `img/icon-512.png` (regenerar con `rsvg-convert -w 180 -h 180 img/logo.svg -o img/icon-180.png`); nombre en `index.html` (title y `.brand`) y `manifest.webmanifest`. Paleta en variables de `css/style.css`: azul #1D7EC4 (acento), zafiro #233B97, marino #1D1B77, azul noche #310859 (cabecera), #33003A. Los colores de semáforo (verde, amarillo, rojo) no se cambian.
 - Web estática sin compilación: `index.html`, `css/style.css`, `js/app.js` (módulo Macro), `js/analisis.js` (análisis con hipótesis y calibración, en localStorage; migra el antiguo diario `estudio.diario.v1`). Chart.js 4 por CDN.
 - Datos: `scripts/fetch_macro.py` (solo librería estándar) lee `config/series-macro.json` y genera `data/macro/<id>.json` y `data/macro/latest.json`. `data/` está en .gitignore: se genera en GitHub Actions y se publica con Pages.
 - Para añadir una variable: nueva entrada en `config/series-macro.json` (bloque, región, fuente y código, transformación, semáforo opcional). La web la muestra sola.
