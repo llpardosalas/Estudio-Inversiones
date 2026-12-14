@@ -1,6 +1,6 @@
 # Estudio · Inversiones — notas para Claude
 
-- **Tras cada cambio publicado, dar al usuario el enlace directo a la parte cambiada**: https://llpardosalas.github.io/Estudio-Inversiones/ con `#macro`, `#tecnico`, `#fundamental` o `#analisis`.
+- **Tras cada cambio publicado, dar al usuario el enlace directo a la parte cambiada**: https://llpardosalas.github.io/Estudio-Inversiones/ con `#macro`, `#tecnico`, `#fundamental`, `#analisis`, `#cartera` o `#cartera-analisis`.
 - Marca (provisional, el nombre puede cambiar): logo «C» (monograma E con barras crecientes) en `img/logo.svg`; iconos `img/icon-180.png` y `img/icon-512.png` (regenerar con `rsvg-convert -w 180 -h 180 img/logo.svg -o img/icon-180.png`); nombre en `index.html` (title y `.brand`) y `manifest.webmanifest`. Paleta en variables de `css/style.css`: azul #1D7EC4 (acento y botones principales), zafiro #233B97 (pestañas y botones seleccionados), marino #1D1B77 (cabecera), azul noche #310859, #33003A. Los colores de semáforo (verde, amarillo, rojo) no se cambian.
 - Web estática sin compilación: `index.html`, `css/style.css`, `js/app.js` (módulo Macro), `js/analisis.js` (análisis con hipótesis y calibración, en localStorage; migra el antiguo diario `estudio.diario.v1`). Chart.js 4 por CDN.
 - Datos: `scripts/fetch_macro.py` (solo librería estándar) lee `config/series-macro.json` y genera `data/macro/<id>.json` y `data/macro/latest.json`. `data/` está en .gitignore: se genera en GitHub Actions y se publica con Pages.
@@ -12,4 +12,7 @@
 - Fundamental · noticias: `config/noticias.json` (canales RSS por medio, región US/EU/BC), `scripts/fetch_noticias.py` (solo titular, medio, fecha y enlace; agrupa temas por palabras comunes), `js/noticias.js`. Nunca guardar ni mostrar el texto de los artículos.
 - La tarea de datos se ejecuta cada 3 horas (06:17-21:17 hora de Madrid en invierno).
 - Al subir cambios, la tarea de GitHub ejecuta `scripts/verificar_web.py` (Playwright): errores de la página y capturas en base64 en el registro (marcadores ===CAPTURA nombre===).
+- Navegación en dos grupos: «Análisis Inversiones» (Macro, Técnico, Fundamental, Mis análisis) y «Tu Cartera» (Posiciones, Análisis de cartera). Pestañas `#grupos` y subpestañas `#modulos` con `data-grupo`; lógica en `js/app.js`.
+- Tu Cartera: `config/cartera.json` es la fuente única de clases y subclases, regiones, sectores, perfiles (rangos del plan), límites de concentración y horizontes. `js/cartera.js` (posiciones, precios, divisas, rueda, KPIs, tabla) y `js/cartera-analisis.js` (análisis con botón, ventajas, desventajas y recomendaciones con su porqué). Precios: cripto al momento (Binance, respaldo CoinGecko); acciones y ETFs de EE. UU. con la clave de Finnhub del usuario; el resto con `data/tecnico/latest.json` o precio manual. Divisas: Frankfurter, respaldo `eurusd` de macro.
+- Privacidad: la cartera, los ajustes y la clave de Finnhub se guardan SOLO en el localStorage del navegador. Nunca en el repositorio (es público). El exportado no incluye la clave.
 - Fases siguientes previstas: formulario manual de cuentas (reutilizando `js/ratios.js`), cripto con cuestionario propio.

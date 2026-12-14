@@ -111,6 +111,43 @@ try:
         pg.locator("#an-lista details summary").first.click()
         captura(pg, "analisis", full_page=True)
 
+        # Tu Cartera: posiciones de ejemplo, rueda y análisis automático
+        def anadir(clase, sub, nombre, ticker, cant, precio, divisa, region=None, sector=None):
+            pg.click("#ca-anadir")
+            pg.locator("#pos-clases .chip-op", has_text=clase).click()
+            pg.locator("#pos-subclases .chip-op", has_text=sub).first.click()
+            if region:
+                pg.locator("#pos-regiones .chip-op", has_text=region).click()
+            if sector:
+                pg.locator("#pos-sectores .chip-op", has_text=sector).click()
+            pg.fill("#pos-form input[name=nombre]", nombre)
+            if ticker:
+                pg.fill("#pos-form input[name=ticker]", ticker)
+            pg.fill("#pos-form input[name=cantidad]", str(cant))
+            if precio is not None:
+                pg.fill("#pos-form input[name=precio]", str(precio))
+            pg.select_option("#pos-form select[name=divisa]", divisa)
+            pg.click("#pos-form button[type=submit]")
+            pg.wait_for_timeout(1500)
+
+        pg.click("#grupos [data-grupo=cartera]")
+        pg.wait_for_timeout(1000)
+        anadir("Renta variable", "Acción individual", "Microsoft", "MSFT", 10, 400, "USD", "EE. UU.", "Tecnología")
+        anadir("Renta variable", "ETF/fondo indexado amplio", "iShares MSCI World", "IWDA.AS", 60, 95, "EUR", "Global")
+        anadir("Criptomonedas", "Bitcoin", "Bitcoin", "BTC", 0.02, 60000, "EUR")
+        anadir("Monetario y liquidez", "Cuenta remunerada", "Cuenta", "", 2000, None, "EUR")
+        pg.wait_for_timeout(2000)
+        resultado["comprobaciones"]["cartera_filas"] = pg.locator("#ca-tabla tbody tr").count()
+        resultado["comprobaciones"]["cartera_kpis"] = pg.text_content("#ca-kpis")
+        resultado["comprobaciones"]["cartera_precios"] = pg.text_content("#ca-estado-precios")
+        resultado["comprobaciones"]["cartera_fuentes"] = pg.locator(".ca-fuente").all_text_contents()
+        captura(pg, "cartera", full_page=True)
+        pg.click("#modulos [data-modulo=cartera-analisis]")
+        pg.wait_for_selector(".ca-rec", timeout=20000)
+        resultado["comprobaciones"]["cartera_salud"] = pg.text_content(".ca-salud__num")
+        resultado["comprobaciones"]["cartera_recs"] = pg.locator(".ca-rec").count()
+        captura(pg, "cartera_analisis", full_page=True)
+
         m = b.new_page(viewport={"width": 390, "height": 844})
         m.set_default_timeout(15000)
         m.on("pageerror", lambda e: resultado["errores"].append(f"movil pageerror: {e}"))

@@ -467,15 +467,27 @@
     $("#detalle-pie").textContent = pie.join(" · ");
   }
 
-  // ------------------------------------------------------------ módulos
+  // ------------------------------------------------------------ secciones y módulos
+  const ultimoDeGrupo = { estudio: "macro", cartera: "cartera" };
   $("#modulos").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-modulo]");
     if (!b || b.disabled) return;
-    document.querySelectorAll("#modulos .tab").forEach((x) => x.classList.toggle("is-active", x === b));
+    const grupo = b.dataset.grupo;
+    ultimoDeGrupo[grupo] = b.dataset.modulo;
+    $("#modulos").dataset.grupo = grupo;
+    document.querySelectorAll("#grupos .tab").forEach((x) => x.classList.toggle("is-active", x.dataset.grupo === grupo));
+    document.querySelectorAll("#modulos .subtab").forEach((x) => x.classList.toggle("is-active", x === b));
     document.querySelectorAll("main > section[id^=modulo-]").forEach((sec) => (sec.hidden = sec.id !== `modulo-${b.dataset.modulo}`));
     history.replaceState(null, "", `#${b.dataset.modulo}`);
     document.dispatchEvent(new CustomEvent("estudio:modulo", { detail: b.dataset.modulo }));
     if (b.dataset.modulo === "macro") requestAnimationFrame(() => document.querySelectorAll(".var canvas").forEach(dibujarSpark));
+    window.scrollTo(0, 0);
+  });
+  $("#grupos").addEventListener("click", (ev) => {
+    const g = ev.target.closest("[data-grupo]");
+    if (!g) return;
+    const b = document.querySelector(`#modulos [data-modulo="${ultimoDeGrupo[g.dataset.grupo]}"]`);
+    if (b) b.click();
   });
 
   estado.abrirDetalle = abrirDetalle;
