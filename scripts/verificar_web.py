@@ -114,12 +114,12 @@ try:
         # Tu Cartera: posiciones de ejemplo, rueda y análisis automático
         def anadir(clase, sub, nombre, ticker, cant, precio, divisa, region=None, sector=None):
             pg.click("#ca-anadir")
-            pg.locator("#pos-clases .chip-op", has_text=clase).click()
-            pg.locator("#pos-subclases .chip-op", has_text=sub).first.click()
+            pg.select_option("#pos-clase", label=clase)
+            pg.select_option("#pos-subclase", label=sub)
             if region:
-                pg.locator("#pos-regiones .chip-op", has_text=region).click()
+                pg.select_option("#pos-region", label=region)
             if sector:
-                pg.locator("#pos-sectores .chip-op", has_text=sector).click()
+                pg.select_option("#pos-sector", label=sector)
             pg.fill("#pos-form input[name=nombre]", nombre)
             if ticker:
                 pg.fill("#pos-form input[name=ticker]", ticker)
@@ -141,6 +141,12 @@ try:
         resultado["comprobaciones"]["cartera_kpis"] = pg.text_content("#ca-kpis")
         resultado["comprobaciones"]["cartera_precios"] = pg.text_content("#ca-estado-precios")
         resultado["comprobaciones"]["cartera_fuentes"] = pg.locator(".ca-fuente").all_text_contents()
+        pg.select_option("#ca-f-clase", label="Renta variable")
+        pg.wait_for_timeout(300)
+        resultado["comprobaciones"]["cartera_filtro_rv"] = pg.locator("#ca-tabla tbody tr").count()
+        pg.click("#ca-f-limpiar")
+        pg.locator("#ca-tabla th", has_text="Activo").click()
+        resultado["comprobaciones"]["cartera_orden_nombre"] = pg.locator("#ca-tabla tbody tr .nombre").all_text_contents()
         captura(pg, "cartera", full_page=True)
         pg.click("#modulos [data-modulo=cartera-analisis]")
         pg.wait_for_selector(".ca-rec", timeout=20000)

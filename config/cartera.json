@@ -2,7 +2,7 @@
  "version": "1.0",
  "notas": "Clasificación de activos, objetivos por perfil (plan de inversión, paso 2) y límites de concentración (bloque B). La usan js/cartera.js y js/cartera-analisis.js. 'grupo' agrupa cada clase en las categorías del plan: rv, rf, liquidez, oro, cripto, otros.",
  "clases": [
-  {"id": "rv", "nombre": "Renta variable", "grupo": "rv", "color": "#1D7EC4",
+  {"id": "rv", "nombre": "Renta variable", "grupo": "rv", "color": "#4E79A7",
    "subclases": [
     {"id": "accion", "nombre": "Acción individual", "satelite": true, "limite": "valor"},
     {"id": "etf_global", "nombre": "ETF/fondo indexado amplio", "nucleo": true, "limite": "fondo"},
@@ -10,7 +10,7 @@
     {"id": "fondo_activo", "nombre": "Fondo de gestión activa", "limite": "fondo"}
    ],
    "regiones": true, "sectores": true, "estilos": true},
-  {"id": "rf", "nombre": "Renta fija", "grupo": "rf", "color": "#233B97",
+  {"id": "rf", "nombre": "Renta fija", "grupo": "rf", "color": "#F28E2B",
    "subclases": [
     {"id": "publica", "nombre": "Deuda pública", "limite": "fondo"},
     {"id": "corp_ig", "nombre": "Corporativa grado de inversión", "limite": "fondo"},
@@ -20,14 +20,14 @@
     {"id": "fondo_rf", "nombre": "Fondo/ETF de renta fija diversificado", "limite": "fondo"}
    ],
    "plazos": ["Corto (< 3 años)", "Medio (3-7 años)", "Largo (> 7 años)"], "regiones": true},
-  {"id": "liquidez", "nombre": "Monetario y liquidez", "grupo": "liquidez", "color": "#7FB8E3", "precio_fijo": true,
+  {"id": "liquidez", "nombre": "Monetario y liquidez", "grupo": "liquidez", "color": "#76B7B2", "precio_fijo": true,
    "subclases": [
     {"id": "cuenta", "nombre": "Cuenta remunerada / efectivo"},
     {"id": "deposito", "nombre": "Depósito a plazo"},
     {"id": "monetario", "nombre": "Fondo monetario"},
     {"id": "letras", "nombre": "Letras del Tesoro"}
    ]},
-  {"id": "derivados", "nombre": "Derivados financieros", "grupo": "otros", "color": "#33003A", "riesgo": true,
+  {"id": "derivados", "nombre": "Derivados financieros", "grupo": "otros", "color": "#E15759", "riesgo": true,
    "subclases": [
     {"id": "opciones", "nombre": "Opciones"},
     {"id": "futuros", "nombre": "Futuros"},
@@ -35,27 +35,27 @@
     {"id": "warrants", "nombre": "Warrants / turbos"}
    ],
    "direccion": true},
-  {"id": "materias", "nombre": "Materias primas", "grupo": "otros", "color": "#C9A227",
+  {"id": "materias", "nombre": "Materias primas", "grupo": "otros", "color": "#EDC948",
    "subclases": [
     {"id": "oro", "nombre": "Oro", "grupo": "oro"},
     {"id": "plata", "nombre": "Plata y otros metales"},
     {"id": "energia", "nombre": "Energía (petróleo, gas)"},
     {"id": "diversificado", "nombre": "Cesta diversificada"}
    ]},
-  {"id": "cripto", "nombre": "Criptomonedas", "grupo": "cripto", "color": "#310859", "cripto": true,
+  {"id": "cripto", "nombre": "Criptomonedas", "grupo": "cripto", "color": "#B07AA1", "cripto": true,
    "subclases": [
     {"id": "btc", "nombre": "Bitcoin"},
     {"id": "eth", "nombre": "Ethereum"},
     {"id": "otras", "nombre": "Otras criptomonedas", "riesgo": true},
     {"id": "estable", "nombre": "Stablecoins"}
    ]},
-  {"id": "inmobiliario", "nombre": "Inmobiliario", "grupo": "otros", "color": "#1D1B77",
+  {"id": "inmobiliario", "nombre": "Inmobiliario", "grupo": "otros", "color": "#59A14F",
    "subclases": [
     {"id": "reit", "nombre": "REIT / SOCIMI cotizada", "limite": "valor"},
     {"id": "fondo_inmo", "nombre": "Fondo inmobiliario", "limite": "fondo"},
     {"id": "directo", "nombre": "Inmueble directo"}
    ]},
-  {"id": "alternativos", "nombre": "Alternativos", "grupo": "otros", "color": "#8C6BB1",
+  {"id": "alternativos", "nombre": "Alternativos", "grupo": "otros", "color": "#9C755F",
    "subclases": [
     {"id": "private_equity", "nombre": "Private equity / capital riesgo"},
     {"id": "hedge", "nombre": "Retorno absoluto / hedge fund"},
@@ -70,7 +70,8 @@
  "perfiles": {
   "conservador": {"nombre": "Conservador", "rv": [0.20, 0.35], "rf": [0.50, 0.70], "liquidez": [0.05, 0.15], "satelites": [0, 0.05], "oro": [0, 0.05], "cripto": [0, 0], "otros": [0, 0.05]},
   "moderado": {"nombre": "Moderado", "rv": [0.40, 0.60], "rf": [0.30, 0.50], "liquidez": [0.05, 0.10], "satelites": [0.05, 0.15], "oro": [0, 0.07], "cripto": [0, 0.02], "otros": [0, 0.10]},
-  "dinamico": {"nombre": "Dinámico", "rv": [0.70, 0.90], "rf": [0, 0.20], "liquidez": [0, 0.05], "satelites": [0.10, 0.30], "oro": [0, 0.10], "cripto": [0, 0.05], "otros": [0, 0.10]}
+  "dinamico": {"nombre": "Dinámico", "rv": [0.70, 0.90], "rf": [0, 0.20], "liquidez": [0, 0.05], "satelites": [0.10, 0.30], "oro": [0, 0.10], "cripto": [0, 0.05], "otros": [0, 0.10]},
+  "pardo": {"nombre": "Pardo", "pendiente": true}
  },
  "limites": {
   "valor": [0.10, 0.20],

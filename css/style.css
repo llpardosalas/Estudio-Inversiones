@@ -333,3 +333,15 @@ select, input, textarea { background: var(--bg); border: 1px solid var(--line); 
 .ca-prio--baja { background: rgba(29,126,196,.12); color: var(--azul); }
 .ca-top--an { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 @media (max-width: 860px) { .ca-top--an { grid-template-columns: 1fr; } }
+.pos-clasif { margin-bottom: 4px; }
+.pos-busqueda { grid-column: 1 / -1; display: grid; gap: 4px; max-height: 240px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.pos-res { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 6px; cursor: pointer; color: var(--ink); font: inherit; font-size: 13px; }
+.pos-res:hover { background: rgba(35,59,151,.08); }
+.pos-previo { grid-column: 1 / -1; margin: 0; }
+.ca-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; }
+.ca-filtros input, .ca-filtros select { width: auto; min-width: 140px; }
+.ca-filtros input { flex: 1 1 200px; }
+.ca-ordenable { cursor: pointer; user-select: none; white-space: nowrap; }
+.ca-ordenable:hover { color: var(--zafiro); }
+.form [hidden], .pos-busqueda[hidden], .ca-filtros [hidden] { display: none !important; }
+.btn[hidden] { display: none !important; }

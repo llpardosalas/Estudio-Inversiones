@@ -11,10 +11,11 @@
   const pct = (x, d = 1) => (ok(x) ? `${x > 0 ? "+" : ""}${nf(d).format(x * 100)} %` : "—");
   const peso = (x) => (ok(x) ? `${nf(1).format(x * 100)} %` : "—");
   const CLAVES = { pos: "estudio.cartera.posiciones.v1", aj: "estudio.cartera.ajustes.v1", cambio: "estudio.cartera.cambio" };
-  const PALETA = ["#1D7EC4", "#233B97", "#1D1B77", "#310859", "#7FB8E3", "#5B6FC4", "#8C6BB1", "#C9A227", "#2BB3A3", "#9AA3D8", "#B57EDC", "#33003A"];
+  // colores fuera de la paleta de la marca: deben distinguirse bien entre sí en el gráfico
+  const PALETA = ["#4E79A7", "#F28E2B", "#59A14F", "#E15759", "#76B7B2", "#EDC948", "#B07AA1", "#FF9DA7", "#9C755F", "#BAB0AC", "#2F4B7C", "#A05195"];
   const CRIPTO_ID = { BTC: "bitcoin", ETH: "ethereum", SOL: "solana", ADA: "cardano", XRP: "ripple", DOT: "polkadot", BNB: "binancecoin", DOGE: "dogecoin", USDT: "tether", USDC: "usd-coin", AVAX: "avalanche-2", LINK: "chainlink", LTC: "litecoin" };
 
-  const st = { cfg: null, posiciones: [], ajustes: {}, precios: {}, fx: { EUR: 1 }, fxFuente: "", agrupar: "clase", grafico: null, editando: null, sel: {}, ultimaAct: null, timer: null };
+  const st = { carga: null, filtro: {}, orden: { col: "valor", dir: -1 }, cfg: null, posiciones: [], ajustes: {}, precios: {}, fx: { EUR: 1 }, fxFuente: "", agrupar: "clase", grafico: null, editando: null, sel: {}, ultimaAct: null, timer: null };
 
   // ------------------------------------------------------------ almacenamiento
   const leerLS = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch (e) { return def; } };
@@ -25,11 +26,16 @@
     document.dispatchEvent(new CustomEvent("estudio:cartera-cambio"));
   }
 
-  async function cargarConfig() {
-    if (st.cfg) return st.cfg;
+  // una sola carga aunque se pida varias veces a la vez (antes duplicaba los eventos y guardaba dos veces)
+  function cargarConfig() {
+    if (!st.carga) st.carga = cargarConfigUnaVez().catch((e) => { st.carga = null; throw e; });
+    return st.carga;
+  }
+  async function cargarConfigUnaVez() {
     const r = await fetch("config/cartera.json", { cache: "no-cache" });
     st.cfg = await r.json();
-    st.posiciones = leerLS(CLAVES.pos, []);
+    const vistos = new Set();
+    st.posiciones = leerLS(CLAVES.pos, []).filter((p) => (vistos.has(p.id) ? false : vistos.add(p.id)));
     st.ajustes = Object.assign({ perfil: "moderado", horizonte: "largo", emergencia: false, clave: "" }, leerLS(CLAVES.aj, {}));
     prepararAjustes();
     prepararFormulario();
@@ -53,6 +59,7 @@
       guardarLS(CLAVES.aj, st.ajustes);
       guardarLS(CLAVES.cambio, new Date().toISOString());
       resumenAjustes();
+      pintar();
       document.dispatchEvent(new CustomEvent("estudio:cartera-cambio"));
     };
     ["#aj-perfil", "#aj-horizonte", "#aj-emergencia"].forEach((s) => $(s).addEventListener("change", guardar));
@@ -267,16 +274,69 @@
     });
   }
 
+  const COLS = [
+    ["nombre", "Activo", (f) => f.p.nombre.toLowerCase()],
+    ["clase", "Clase", (f) => `${f.claseNombre} ${f.subNombre}`],
+    ["cantidad", "Cantidad", (f) => f.p.cantidad],
+    ["precio", "Precio compra", (f) => f.p.precio],
+    ["actual", "Precio actual", (f) => f.precioActual],
+    ["valor", "Valor", (f) => f.valor],
+    ["peso", "Peso", (f) => f.peso],
+    ["gp", "Ganancia / pérdida", (f) => f.gpPct],
+    ["hoy", "Hoy", (f) => f.hoy],
+  ];
+  const FILTROS = [
+    ["#ca-f-clase", "Todas las clases", (f) => f.claseNombre],
+    ["#ca-f-sub", "Todos los tipos", (f) => f.subNombre],
+    ["#ca-f-region", "Todas las regiones", (f) => f.p.region],
+    ["#ca-f-sector", "Todos los sectores", (f) => f.p.sector],
+    ["#ca-f-divisa", "Todas las divisas", (f) => f.p.divisa],
+  ];
+  function pintarFiltros(v) {
+    FILTROS.forEach(([sel, vacio, get]) => {
+      const s = $(sel), actual = st.filtro[sel] || "";
+      const vals = [...new Set(v.filas.map(get).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+      s.replaceChildren(new Option(vacio, ""), ...vals.map((x) => new Option(x, x)));
+      s.value = vals.includes(actual) ? actual : "";
+      st.filtro[sel] = s.value;
+      s.hidden = vals.length < 2 && !actual;
+    });
+  }
+  function pasaFiltro(f) {
+    const txt = (st.filtro.texto || "").toLowerCase();
+    if (txt && !`${f.p.nombre} ${f.p.ticker}`.toLowerCase().includes(txt)) return false;
+    return FILTROS.every(([sel, , get]) => !st.filtro[sel] || get(f) === st.filtro[sel]);
+  }
+
   function pintarTabla(v) {
+    pintarFiltros(v);
     const t = $("#ca-tabla");
     t.replaceChildren();
     const h = el("tr");
-    ["Activo", "Cantidad", "Precio compra", "Precio actual", "Valor", "Peso", "Ganancia / pérdida", "Hoy"].forEach((x) => h.append(el("th", null, x)));
+    COLS.filter(([k]) => k !== "clase").forEach(([k, txt]) => {
+      const th = el("th", "ca-ordenable", txt);
+      if (st.orden.col === k) th.textContent += st.orden.dir > 0 ? " ▲" : " ▼";
+      th.addEventListener("click", () => {
+        st.orden = st.orden.col === k ? { col: k, dir: -st.orden.dir } : { col: k, dir: k === "nombre" ? 1 : -1 };
+        pintar();
+      });
+      h.append(th);
+    });
     const thead = el("thead");
     thead.append(h);
     const tb = el("tbody");
-    if (!v.filas.length) { const tr = el("tr"); const td = el("td", "muted", "Todavía no hay posiciones."); td.colSpan = 8; tr.append(td); tb.append(tr); }
-    [...v.filas].sort((a, b) => (b.valor || 0) - (a.valor || 0)).forEach((f) => {
+    const filas = v.filas.filter(pasaFiltro);
+    const get = COLS.find(([k]) => k === st.orden.col)[2];
+    filas.sort((a, b) => {
+      const x = get(a), y = get(b);
+      if (x == null || x === "") return 1;
+      if (y == null || y === "") return -1;
+      return (typeof x === "string" ? x.localeCompare(y, "es") : x - y) * st.orden.dir;
+    });
+    const total = filas.reduce((a, f) => a + (ok(f.valor) ? f.valor : 0), 0);
+    $("#ca-f-cuenta").textContent = filas.length === v.filas.length ? "" : `${filas.length} de ${v.filas.length} posiciones · ${eur(total)} (${peso(v.total ? total / v.total : 0)} de la cartera)`;
+    if (!filas.length) { const tr = el("tr"); const td = el("td", "muted", v.filas.length ? "Ninguna posición cumple los filtros." : "Todavía no hay posiciones."); td.colSpan = 8; tr.append(td); tb.append(tr); }
+    filas.forEach((f) => {
       const tr = el("tr");
       tr.id = `pos-${f.p.id}`;
       const td0 = el("td");
@@ -305,31 +365,28 @@
     t.append(thead, tb);
   }
 
-  // ------------------------------------------------------------ formulario de posición
-  function chips(cont, opciones, clave, alElegir, permitirVacio) {
-    const c = $(cont);
-    c.replaceChildren();
-    opciones.forEach((o) => {
-      const val = typeof o === "string" ? o : o.id, txt = typeof o === "string" ? o : o.nombre;
-      const b = el("button", "chip-op", txt);
-      b.type = "button";
-      b.dataset.val = val;
-      if (st.sel[clave] === val) b.classList.add("is-active");
-      b.addEventListener("click", () => {
-        st.sel[clave] = permitirVacio && st.sel[clave] === val ? "" : val;
-        c.querySelectorAll(".chip-op").forEach((x) => x.classList.toggle("is-active", x.dataset.val === st.sel[clave]));
-        if (alElegir) alElegir(val);
-      });
-      c.append(b);
-    });
+  // ------------------------------------------------------------ formulario de posición (desplegables)
+  const SELS = { clase: "#pos-clase", subclase: "#pos-subclase", region: "#pos-region", sector: "#pos-sector", estilo: "#pos-estilo", plazo: "#pos-plazo", direccion: "#pos-direccion" };
+  function llenar(sel, opciones, vacio, valor) {
+    const s = $(sel);
+    s.replaceChildren(new Option(vacio, ""));
+    opciones.forEach((o) => s.append(new Option(typeof o === "string" ? o : o.nombre, typeof o === "string" ? o : o.id)));
+    s.value = valor || "";
   }
+  const valorSel = (k) => $(SELS[k]).value;
 
   function prepararFormulario() {
     const sel = $("#pos-form select[name=divisa]");
     st.cfg.divisas.forEach((d) => sel.append(new Option(d, d)));
+    llenar("#pos-clase", st.cfg.clases, "— Elige la clase —");
+    $("#pos-clase").addEventListener("change", () => pintarPasos({}));
     $("#pos-form select[name=fuente]").addEventListener("change", (e) => { $("#pos-l-manual").hidden = e.target.value !== "manual"; });
     $("#pos-cerrar").addEventListener("click", () => $("#pos-dialogo").close());
     $("#pos-cancelar").addEventListener("click", () => $("#pos-dialogo").close());
+    $("#pos-buscar").addEventListener("click", buscarTicker);
+    $("#pos-form input[name=ticker]").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); buscarTicker(); } });
+    $("#pos-form input[name=ticker]").addEventListener("change", previsualizar);
+    $("#pos-form select[name=divisa]").addEventListener("change", previsualizar);
     $("#pos-borrar").addEventListener("click", (ev) => {
       const b = ev.currentTarget;
       if (b.dataset.confirmar !== "1") { b.dataset.confirmar = "1"; b.textContent = "¿Seguro? Pulsa otra vez"; return; }
@@ -340,18 +397,20 @@
     });
     $("#pos-form").addEventListener("submit", (ev) => {
       ev.preventDefault();
+      if (st.guardando) return;
       const f = ev.target.elements;
       const num = (n) => (f[n].value === "" ? null : Number(f[n].value));
-      const c = clase(st.sel.clase);
+      const c = clase(valorSel("clase"));
       if (!c) { $("#pos-nota").textContent = "Elige la clase de activo."; return; }
-      if (!st.sel.subclase) { $("#pos-nota").textContent = "Elige el tipo."; return; }
+      if (!valorSel("subclase")) { $("#pos-nota").textContent = "Elige el tipo."; return; }
       const fijo = !!c.precio_fijo;
       const pos = {
-        id: st.editando || Date.now().toString(36),
+        id: st.editando || `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
         nombre: f.nombre.value.trim(),
         ticker: f.ticker.value.trim().toUpperCase(),
-        clase: c.id, subclase: st.sel.subclase,
-        region: st.sel.region || "", sector: st.sel.sector || "", estilo: st.sel.estilo || "", plazo: st.sel.plazo || "", direccion: st.sel.direccion || "",
+        clase: c.id, subclase: valorSel("subclase"),
+        region: c.regiones ? valorSel("region") : "", sector: c.sectores ? valorSel("sector") : "", estilo: c.estilos ? valorSel("estilo") : "",
+        plazo: c.plazos ? valorSel("plazo") : "", direccion: c.direccion ? valorSel("direccion") : "",
         cantidad: num("cantidad"), precio: fijo ? 1 : num("precio"), divisa: f.divisa.value,
         fecha: f.fecha.value || null, comisiones: num("comisiones") || 0,
         apalancamiento: c.id === "derivados" ? (num("apalancamiento") || 1) : 1,
@@ -359,18 +418,25 @@
         fecha_manual: f.fuente.value === "manual" ? new Date().toISOString() : null,
       };
       if (!pos.nombre || !ok(pos.cantidad) || !ok(pos.precio)) { $("#pos-nota").textContent = "Faltan el nombre, la cantidad o el precio."; return; }
+      st.guardando = true;
       const i = st.posiciones.findIndex((p) => p.id === pos.id);
       if (i >= 0) st.posiciones[i] = pos; else st.posiciones.push(pos);
       guardarPosiciones();
       $("#pos-dialogo").close();
+      setTimeout(() => (st.guardando = false), 300);
       actualizarPrecios();
     });
   }
 
-  function pintarPasos() {
-    const c = clase(st.sel.clase);
+  function pintarPasos(v) {
+    const c = clase(valorSel("clase"));
     const fijo = c && c.precio_fijo;
-    chips("#pos-subclases", c ? c.subclases : [], "subclase", null);
+    llenar("#pos-subclase", c ? c.subclases : [], "— Elige el tipo —", v.subclase);
+    llenar("#pos-region", st.cfg.regiones, "Sin especificar", v.region);
+    llenar("#pos-sector", st.cfg.sectores, "Sin especificar", v.sector);
+    llenar("#pos-estilo", st.cfg.estilos, "Sin especificar", v.estilo);
+    llenar("#pos-plazo", c && c.plazos ? c.plazos : [], "Sin especificar", v.plazo);
+    llenar("#pos-direccion", ["Largo (compra)", "Corto (venta)"], "Sin especificar", v.direccion);
     $("#pos-bloque-sub").hidden = !c;
     $("#pos-bloque-region").hidden = !(c && c.regiones);
     $("#pos-bloque-sector").hidden = !(c && c.sectores);
@@ -378,30 +444,78 @@
     $("#pos-bloque-plazo").hidden = !(c && c.plazos);
     $("#pos-bloque-dir").hidden = !(c && c.direccion);
     $("#pos-l-apal").hidden = !(c && c.id === "derivados");
-    chips("#pos-regiones", st.cfg.regiones, "region", null, true);
-    chips("#pos-sectores", st.cfg.sectores, "sector", null, true);
-    chips("#pos-estilos", st.cfg.estilos, "estilo", null, true);
-    chips("#pos-plazos", c && c.plazos ? c.plazos : [], "plazo", null, true);
-    chips("#pos-direcciones", ["Largo (compra)", "Corto (venta)"], "direccion", null, true);
     const f = $("#pos-form").elements;
     $("#pos-l-precio").hidden = !!fijo;
     f.precio.required = !fijo;
     $("#pos-l-cantidad").firstChild.textContent = fijo ? "Importe" : "Cantidad";
     $("#pos-l-ticker").hidden = !!fijo;
     f.fuente.parentElement.hidden = !!fijo;
+    $("#pos-busqueda").hidden = true;
     $("#pos-nota").textContent = c && c.cripto ? "Cripto: precio al momento sin clave (Binance o CoinGecko). Escribe el símbolo: BTC, ETH…"
       : fijo ? "Liquidez: indica el importe; su valor no cambia con el mercado."
-      : "Acciones y ETFs de EE. UU. (sin sufijo) se actualizan al momento con tu clave de Finnhub. Los europeos (IWDA.AS, SAN.MC…) usan el cierre de la web si están en Técnico; si no, elige «Lo introduzco yo».";
+      : "El precio se busca por el ticker exacto, no por el nombre: cada ETF tiene el suyo (QQQ, QQQM, EQQQ.DE…). Usa «Buscar» con el nombre, el ticker o el ISIN para encontrarlo y comprobar el precio.";
+    previsualizar();
+  }
+
+  // busca tickers por nombre, símbolo o ISIN (Finnhub, con la clave del usuario)
+  async function buscarTicker() {
+    const caja = $("#pos-busqueda");
+    const q = $("#pos-form input[name=ticker]").value.trim() || $("#pos-form input[name=nombre]").value.trim();
+    caja.hidden = false;
+    caja.replaceChildren();
+    if (!q) { caja.append(el("p", "muted small", "Escribe un nombre, ticker o ISIN.")); return; }
+    if (clase(valorSel("clase")) && clase(valorSel("clase")).cripto) { caja.append(el("p", "muted small", "En cripto basta el símbolo (BTC, ETH, SOL…).")); previsualizar(); return; }
+    if (!st.ajustes.clave) { caja.append(el("p", "muted small", "Para buscar necesitas la clave gratuita de Finnhub en Ajustes. Sin ella, escribe el ticker exacto de tu bróker o de Yahoo Finance (ej.: EQQQ.DE).")); return; }
+    caja.append(el("p", "muted small", "Buscando…"));
+    try {
+      const d = await getJSON(`https://finnhub.io/api/v1/search?q=${encodeURIComponent(q)}&token=${encodeURIComponent(st.ajustes.clave)}`);
+      caja.replaceChildren();
+      const res = (d.result || []).slice(0, 12);
+      if (!res.length) { caja.append(el("p", "muted small", "Sin resultados. Prueba con el ISIN o con otro nombre.")); return; }
+      res.forEach((r) => {
+        const b = el("button", "pos-res");
+        b.type = "button";
+        const euro = r.symbol.includes(".");
+        b.append(el("strong", null, r.symbol), el("span", null, r.description), el("span", "muted small", `${r.type || ""}${euro ? " · fuera de EE. UU.: sin precio en vivo" : " · precio en vivo"}`));
+        b.addEventListener("click", () => {
+          const f = $("#pos-form").elements;
+          f.ticker.value = r.symbol;
+          if (!f.nombre.value) f.nombre.value = r.description;
+          if (!euro) f.divisa.value = "USD";
+          caja.hidden = true;
+          previsualizar();
+        });
+        caja.append(b);
+      });
+    } catch (e) { caja.replaceChildren(el("p", "neg small", `No se pudo buscar (${e.message}).`)); }
+  }
+
+  // muestra el precio que se usará con el ticker escrito, antes de guardar
+  async function previsualizar() {
+    const f = $("#pos-form").elements, out = $("#pos-previo");
+    const c = clase(valorSel("clase"));
+    const t = f.ticker.value.trim().toUpperCase();
+    if (!c || c.precio_fijo || !t) { out.textContent = ""; return; }
+    out.className = "small pos-previo muted";
+    out.textContent = `Buscando el precio de ${t}…`;
+    const q = await precioDe({ clase: c.id, ticker: t, divisa: f.divisa.value, fuente: "auto", precio: null }, await datosWeb());
+    if (f.ticker.value.trim().toUpperCase() !== t) return;
+    if (q.tipo === "sin") {
+      out.className = "small pos-previo neg";
+      out.textContent = `No encuentro precio para ${t}. ${/[.]/.test(t) ? "Los tickers europeos solo tienen precio si están en la pestaña Técnico; si no, elige «Lo introduzco yo»." : st.ajustes.clave ? "Revisa el ticker con «Buscar»." : "Pon tu clave de Finnhub en Ajustes o elige «Lo introduzco yo»."}`;
+    } else {
+      out.className = "small pos-previo pos";
+      out.textContent = `Precio encontrado: ${nf(2).format(q.precio)} ${q.moneda || ""} · ${q.fuente}.${q.moneda && q.moneda !== f.divisa.value ? ` Ojo: cotiza en ${q.moneda}.` : ""}`;
+    }
   }
 
   async function abrirFormulario(p) {
     await cargarConfig();
     st.editando = p ? p.id : null;
-    st.sel = p ? { clase: p.clase, subclase: p.subclase, region: p.region, sector: p.sector, estilo: p.estilo, plazo: p.plazo, direccion: p.direccion } : {};
     const f = $("#pos-form");
     f.reset();
-    chips("#pos-clases", st.cfg.clases, "clase", () => { st.sel.subclase = ""; pintarPasos(); });
-    pintarPasos();
+    $("#pos-clase").value = p ? p.clase : "";
+    pintarPasos(p || {});
     if (p) {
       ["nombre", "ticker", "cantidad", "precio", "divisa", "fecha", "comisiones", "apalancamiento", "precio_manual"].forEach((k) => { if (p[k] != null) f.elements[k].value = p[k]; });
       f.elements.fuente.value = p.fuente === "manual" ? "manual" : "auto";
@@ -413,10 +527,14 @@
     borrar.dataset.confirmar = "";
     borrar.textContent = "Borrar posición";
     $("#pos-dialogo").showModal();
+    previsualizar();
   }
 
   // ------------------------------------------------------------ eventos
   $("#ca-anadir").addEventListener("click", () => abrirFormulario(null));
+  FILTROS.forEach(([sel]) => $(sel).addEventListener("change", (e) => { st.filtro[sel] = e.target.value; pintar(); }));
+  $("#ca-f-texto").addEventListener("input", (e) => { st.filtro.texto = e.target.value; pintar(); });
+  $("#ca-f-limpiar").addEventListener("click", () => { st.filtro = {}; $("#ca-f-texto").value = ""; pintar(); });
   $("#ca-refrescar").addEventListener("click", () => actualizarPrecios(true));
   $("#ca-agrupar").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-por]");

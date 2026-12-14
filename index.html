@@ -153,7 +153,7 @@
         <summary><strong>Ajustes</strong> <span class="muted small" id="ca-ajustes-resumen"></span></summary>
         <div class="form">
           <label>Perfil de riesgo
-            <select id="aj-perfil"><option value="conservador">Conservador</option><option value="moderado">Moderado</option><option value="dinamico">Dinámico</option></select>
+            <select id="aj-perfil"><option value="conservador">Conservador</option><option value="moderado">Moderado</option><option value="dinamico">Dinámico</option><option value="pardo">Pardo (mis objetivos)</option></select>
           </label>
           <label>Horizonte
             <select id="aj-horizonte"><option value="corto">Corto (&lt; 2 años)</option><option value="medio">Medio (2-5 años)</option><option value="largo">Largo (&gt; 5 años)</option></select>
@@ -193,7 +193,13 @@
       <article class="card">
         <div class="card__head">
           <h2 class="card__title">Posiciones</h2>
-          <span class="muted small">Pulsa una posición para editarla. Importes en euros.</span>
+          <span class="muted small">Pulsa una posición para editarla y un título de columna para ordenar. Importes en euros.</span>
+        </div>
+        <div class="ca-filtros" id="ca-filtros">
+          <input type="search" id="ca-f-texto" placeholder="Buscar por nombre o ticker">
+          <select id="ca-f-clase"></select><select id="ca-f-sub"></select><select id="ca-f-region"></select><select id="ca-f-sector"></select><select id="ca-f-divisa"></select>
+          <button class="btn" type="button" id="ca-f-limpiar">Quitar filtros</button>
+          <span class="muted small" id="ca-f-cuenta"></span>
         </div>
         <div class="tabla-wrap ca-tabla-wrap"><table class="tec-tabla ca-tabla" id="ca-tabla"></table></div>
       </article>
@@ -393,19 +399,22 @@
         <h2 id="pos-titulo">Añadir posición</h2>
         <button class="btn btn--icon" type="button" id="pos-cerrar" aria-label="Cerrar">✕</button>
       </div>
-      <div class="pos-paso">
-        <h4>Clase de activo</h4>
-        <div class="chips" id="pos-clases"></div>
+      <div class="form pos-clasif">
+        <label>Clase de activo<select id="pos-clase" required></select></label>
+        <label id="pos-bloque-sub" hidden>Tipo<select id="pos-subclase"></select></label>
+        <label id="pos-bloque-region" hidden>Región<select id="pos-region"></select></label>
+        <label id="pos-bloque-sector" hidden>Sector<select id="pos-sector"></select></label>
+        <label id="pos-bloque-estilo" hidden>Estilo <span class="ayuda">(opcional)</span><select id="pos-estilo"></select></label>
+        <label id="pos-bloque-plazo" hidden>Plazo<select id="pos-plazo"></select></label>
+        <label id="pos-bloque-dir" hidden>Dirección<select id="pos-direccion"></select></label>
       </div>
-      <div class="pos-paso" id="pos-bloque-sub"><h4>Tipo</h4><div class="chips" id="pos-subclases"></div></div>
-      <div class="pos-paso" id="pos-bloque-region" hidden><h4>Región</h4><div class="chips" id="pos-regiones"></div></div>
-      <div class="pos-paso" id="pos-bloque-sector" hidden><h4>Sector</h4><div class="chips" id="pos-sectores"></div></div>
-      <div class="pos-paso" id="pos-bloque-estilo" hidden><h4>Estilo <span class="ayuda">(opcional)</span></h4><div class="chips" id="pos-estilos"></div></div>
-      <div class="pos-paso" id="pos-bloque-plazo" hidden><h4>Plazo</h4><div class="chips" id="pos-plazos"></div></div>
-      <div class="pos-paso" id="pos-bloque-dir" hidden><h4>Dirección</h4><div class="chips" id="pos-direcciones"></div></div>
       <div class="form">
         <label>Nombre<input name="nombre" required maxlength="80" placeholder="Ej.: Microsoft"></label>
-        <label id="pos-l-ticker">Ticker <span class="ayuda">EE. UU.: MSFT · Europa: IWDA.AS · cripto: BTC</span><input name="ticker" maxlength="20" placeholder="Opcional"></label>
+        <label id="pos-l-ticker">Ticker <span class="ayuda">símbolo exacto: QQQ, IWDA.AS, BTC…</span>
+          <span class="ca-clave"><input name="ticker" maxlength="20" placeholder="Ticker, nombre o ISIN" autocomplete="off"><button class="btn" type="button" id="pos-buscar">Buscar</button></span>
+        </label>
+        <div class="pos-busqueda" id="pos-busqueda" hidden></div>
+        <p class="small pos-previo" id="pos-previo"></p>
         <label id="pos-l-cantidad">Cantidad<input name="cantidad" type="number" step="any" min="0" required></label>
         <label id="pos-l-precio">Precio medio de compra<input name="precio" type="number" step="any" min="0" required></label>
         <label>Divisa<select name="divisa"></select></label>

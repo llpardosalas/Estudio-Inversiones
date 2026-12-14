@@ -41,9 +41,12 @@
     });
 
     // 1. asignación frente al perfil
+    const pendiente = !!perfil.pendiente;
+    r.pendiente = pendiente;
     CATEGORIAS.forEach(([k, nombre]) => {
       const obj = perfil[k];
       const actual = w[k] || 0;
+      if (!obj) { r.asignacion.push({ k, nombre, actual, objetivo: null, estado: "sin objetivo", ajuste: 0 }); return; }
       let estado = "dentro", ajuste = 0;
       if (actual > obj[1] + 1e-9) { estado = "por encima"; ajuste = -(actual - obj[1]) * total; }
       else if (actual < obj[0] - 1e-9 && !["satelites", "oro", "cripto", "otros"].includes(k)) { estado = "por debajo"; ajuste = (obj[0] - actual) * total; }
@@ -51,8 +54,9 @@
       if (estado === "por encima") rec(["rv", "rf", "cripto"].includes(k) ? "alta" : "media", `Reducir ${nombre.replace("· de ella, ", "").toLowerCase()} del ${pc(actual)} al ${pc(obj[1], 0)} como máximo`, `Tu perfil ${perfil.nombre.toLowerCase()} marca ${rango(obj)}. Supone mover unos ${eur(-ajuste)} hacia las categorías que están por debajo, empezando por las aportaciones nuevas.`, -ajuste);
       if (estado === "por debajo") rec("media", `Aumentar ${nombre.toLowerCase()} del ${pc(actual)} al ${pc(obj[0], 0)} como mínimo`, `Tu perfil ${perfil.nombre.toLowerCase()} marca ${rango(obj)}. Faltan unos ${eur(ajuste)}; lo más eficiente es destinar ahí las próximas aportaciones.`, ajuste);
     });
-    const fuera = r.asignacion.filter((a) => a.estado !== "dentro");
-    if (!fuera.length) r.ventajas.push(`La asignación encaja con tu perfil ${perfil.nombre.toLowerCase()} en todas las categorías.`);
+    const fuera = r.asignacion.filter((a) => a.objetivo && a.estado !== "dentro");
+    if (pendiente) rec("media", `Definir los objetivos del perfil ${perfil.nombre}`, "Todavía no tiene porcentajes por categoría, así que no se puede comprobar si el reparto de tu cartera es el que buscas. El resto del análisis sí se aplica.");
+    else if (!fuera.length) r.ventajas.push(`La asignación encaja con tu perfil ${perfil.nombre.toLowerCase()} en todas las categorías.`);
     else r.desventajas.push(`${fuera.length} categoría${fuera.length > 1 ? "s" : ""} fuera de los rangos de tu perfil: ${fuera.map((a) => a.nombre.replace("· de ella, ", "").toLowerCase()).join(", ")}.`);
 
     // horizonte y colchón
@@ -104,7 +108,7 @@
     }
     const hy = v.filas.filter((f) => f.p.clase === "rf" && ["high_yield", "convertible"].includes(f.p.subclase)).reduce((a, f) => a + f.valor / total, 0);
     if (hy > 0.10) r.desventajas.push(`El ${pc(hy)} está en renta fija de más riesgo (high yield o convertibles), que se comporta más como renta variable en las crisis.`);
-    if (w.liquidez >= perfil.liquidez[0]) r.ventajas.push(`Liquidez suficiente (${pc(w.liquidez)}) para aprovechar caídas o cubrir imprevistos.`);
+    if (perfil.liquidez && w.liquidez >= perfil.liquidez[0]) r.ventajas.push(`Liquidez suficiente (${pc(w.liquidez)}) para aprovechar caídas o cubrir imprevistos.`);
 
     // 5. resultados por posición
     const ganadoras = v.filas.filter((f) => ok(f.gpPct) && f.p.clase !== "liquidez").sort((a, b) => b.gpPct - a.gpPct);
@@ -127,12 +131,13 @@
       const largaRF = v.filas.filter((f) => f.p.clase === "rf" && /Largo/.test(f.p.plazo || "")).reduce((a, f) => a + f.valor / total, 0);
       if (/Estanflación|Reflación/.test(reg.cuadrante) && largaRF > 0.10) rec("media", "Acortar la duración de la renta fija", `Con inflación acelerando, los bonos largos sufren más. Tienes un ${pc(largaRF)} en renta fija a largo plazo.`);
       if (/Desinflación/.test(reg.cuadrante) && w.rf > 0 && largaRF < 0.05) rec("baja", "Valorar alargar algo la duración de la renta fija", "En desinflación o riesgo de recesión, los bonos largos de calidad suelen comportarse mejor.");
-      if (/Estanflación/.test(reg.cuadrante) && w.oro < 0.02 && perfil.oro[1] > 0) rec("baja", "Valorar una pequeña posición en oro", `En estanflación el oro suele proteger. Tu perfil admite hasta un ${pc(perfil.oro[1], 0)} y ahora tienes un ${pc(w.oro)}.`);
+      if (/Estanflación/.test(reg.cuadrante) && w.oro < 0.02 && (!perfil.oro || perfil.oro[1] > 0)) rec("baja", "Valorar una pequeña posición en oro", `En estanflación el oro suele proteger. Ahora tienes un ${pc(w.oro)}${perfil.oro ? ` y tu perfil admite hasta un ${pc(perfil.oro[1], 0)}` : ""}.`);
       if (/Goldilocks|Reflación/.test(reg.cuadrante)) r.ventajas.push("El entorno macro favorece a la renta variable.");
     }
     if (recs) {
       r.contexto.push(`Panel de riesgo de recesión: ${recs.puntos}/6 señales (${recs.nivel}).`);
-      if (recs.puntos >= 4 && w.satelites > perfil.satelites[0]) rec("alta", "Reducir satélites hacia el mínimo del perfil", `El panel de recesión tiene ${recs.puntos} señales activas. El plan propone llevar los satélites al ${pc(perfil.satelites[0], 0)} y la renta variable a la parte baja de su rango.`, (w.satelites - perfil.satelites[0]) * total);
+      const satMin = perfil.satelites ? perfil.satelites[0] : 0.05;
+      if (recs.puntos >= 4 && w.satelites > satMin) rec("alta", "Reducir satélites hacia el mínimo del perfil", `El panel de recesión tiene ${recs.puntos} señales activas. El plan propone llevar los satélites al ${pc(satMin, 0)} y la renta variable a la parte baja de su rango.`, (w.satelites - satMin) * total);
       else if (recs.puntos >= 2) r.contexto.push("Con 2-3 señales, el plan recomienda no abrir satélites nuevos de alto riesgo y priorizar empresas de calidad.");
     }
     const tec = window.EstudioTecnico && window.EstudioTecnico.datos && window.EstudioTecnico.datos();
@@ -203,8 +208,8 @@
     t.append(h);
     r.asignacion.forEach((a) => {
       const tr = el("tr");
-      tr.append(el("td", null, a.nombre), el("td", null, pc(a.actual)), el("td", null, rango(a.objetivo)));
-      tr.append(el("td", a.estado === "dentro" ? "pos" : "neg", a.estado));
+      tr.append(el("td", null, a.nombre), el("td", null, pc(a.actual)), el("td", null, a.objetivo ? rango(a.objetivo) : "por definir"));
+      tr.append(el("td", a.estado === "dentro" ? "pos" : a.objetivo ? "neg" : "muted", a.estado));
       tr.append(el("td", null, a.ajuste ? `${a.ajuste > 0 ? "+" : "−"}${eur(Math.abs(a.ajuste))}` : "—"));
       t.append(tr);
     });
