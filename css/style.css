@@ -38,15 +38,15 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .small { font-size: 13px; }
 
 /* cabecera */
-.top { background: var(--noche); border-bottom: 1px solid var(--noche-2); position: sticky; top: 0; z-index: 5; color: #fff; }
+.top { background: var(--marino); border-bottom: 1px solid var(--noche); position: sticky; top: 0; z-index: 5; color: #fff; }
 .top__row { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
-.brand img { display: block; border-radius: 9px; box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
+.brand img { display: block; border-radius: 9px; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
 .brand__nombre span { color: rgba(255,255,255,.65); font-weight: 500; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; }
 .tab { border: 0; background: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; color: rgba(255,255,255,.72); white-space: nowrap; }
 .tab:hover { color: #fff; background: rgba(255,255,255,.08); }
-.tab.is-active { background: var(--azul); color: #fff; font-weight: 600; }
+.tab.is-active { background: var(--zafiro); color: #fff; font-weight: 600; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
 .tab:disabled { opacity: .45; cursor: default; }
 
 .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
@@ -56,7 +56,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .toolbar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
 .seg__btn { border: 0; background: none; padding: 5px 12px; border-radius: 7px; cursor: pointer; color: var(--muted); }
-.seg__btn.is-active { background: var(--accent); color: #fff; }
+.seg__btn.is-active { background: var(--zafiro); color: #fff; }
 .estado { border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; text-decoration: underline dotted; }
 
 .aviso, .errores { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--amarillo); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
