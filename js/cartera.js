@@ -112,7 +112,7 @@
 
   async function actualizarFx() {
     try {
-      const d = await getJSON("https://api.frankfurter.app/latest?from=EUR&to=USD,GBP,CHF", 6000);
+      const d = await getJSON("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD,GBP,CHF", 6000);
       st.fx = Object.assign({ EUR: 1 }, d.rates);
       st.fxFuente = `BCE (${d.date})`;
       return;

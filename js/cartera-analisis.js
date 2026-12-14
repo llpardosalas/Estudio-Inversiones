@@ -69,7 +69,7 @@
     v.filas.forEach((f) => {
       const sc = C.subclase(f.p.clase, f.p.subclase) || {};
       if (sc.limite === "valor") avisoConc("posición", f.p.nombre, f.peso, L.valor, "Límite para un valor individual");
-      if (sc.limite === "fondo") avisoConc("fondo", f.p.nombre, f.peso, L.fondo, "Límite para un fondo o ETF");
+      if (sc.limite === "fondo" && !sc.nucleo) avisoConc("fondo", f.p.nombre, f.peso, L.fondo, "Límite para un fondo o ETF");
     });
     const sumaPor = (campo, filtro) => { const m = {}; v.filas.forEach((f) => { if (f.p[campo] && (!filtro || filtro(f))) m[f.p[campo]] = (m[f.p[campo]] || 0) + f.valor / total; }); return m; };
     const sectores = sumaPor("sector", (f) => f.p.sector !== "Diversificado");
@@ -151,7 +151,7 @@
 
     // puntuación de salud: 100 menos penalizaciones por recomendación
     r.recomendaciones.sort((a, b) => PRIORIDAD[b.prioridad] - PRIORIDAD[a.prioridad]);
-    r.salud = Math.max(0, 100 - r.recomendaciones.reduce((a, x) => a + (x.prioridad === "alta" ? 15 : x.prioridad === "media" ? 7 : 3), 0));
+    r.salud = Math.max(0, 100 - r.recomendaciones.reduce((a, x) => a + (x.prioridad === "alta" ? 10 : x.prioridad === "media" ? 5 : 2), 0));
     if (!r.recomendaciones.length) rec("baja", "Mantener el plan y revisar en tres meses", "La cartera cumple los criterios de tu perfil. Sigue con las aportaciones periódicas y rebalancea si alguna categoría se sale de su rango.");
     return r;
   }
@@ -163,7 +163,7 @@
     if (!r || !r.total) { c.append(el("div", "aviso", "Añade posiciones en «Posiciones» y pulsa «Analizar cartera».")); return; }
     $("#ca-analisis-estado").textContent = `Último análisis: ${new Date(r.fecha).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · perfil ${r.perfil.toLowerCase()}, horizonte ${r.horizonte.toLowerCase()}`;
 
-    const top = el("div", "ca-top");
+    const top = el("div", "ca-top ca-top--an");
     const s = el("article", "card ca-salud");
     s.append(el("h2", "card__title", "Salud de la cartera"));
     const n = el("div", "ca-salud__num", `${r.salud}`);

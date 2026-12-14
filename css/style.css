@@ -331,3 +331,5 @@ select, input, textarea { background: var(--bg); border: 1px solid var(--line); 
 .ca-prio--alta { background: rgba(214,69,69,.12); color: var(--rojo); }
 .ca-prio--media { background: rgba(214,158,0,.15); color: var(--amarillo); }
 .ca-prio--baja { background: rgba(29,126,196,.12); color: var(--azul); }
+.ca-top--an { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+@media (max-width: 860px) { .ca-top--an { grid-template-columns: 1fr; } }
