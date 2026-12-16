@@ -122,6 +122,20 @@ MACRO = patron([
     "confianza del consumidor", "housing starts", "eurozone", "euro area", "zona euro", "imf", "fmi", "opec", "opep",
     "growth forecast", "previsiones de crecimiento", "monetary policy", "politica monetaria", "stagflation", "estanflacion",
 ])
+# mercados y empresas: si un titular no es macro ni habla de esto (política, deportes...), no se muestra
+MERCADO = patron([
+    "stock", "stocks", "share", "shares", "shareholder", "shareholders", "market", "markets", "wall street", "nasdaq", "s&p", "dow",
+    "nyse", "ftse", "dax", "cac", "stoxx", "nikkei", "earnings", "results", "profit", "profits", "revenue", "sales", "guidance",
+    "forecast", "outlook", "ipo", "listing", "merger", "mergers", "acquisition", "acquire", "acquires", "takeover", "bid", "deal",
+    "deals", "buyout", "investor", "investors", "investment", "invest", "invests", "fund", "funds", "hedge fund", "private equity",
+    "etf", "bond", "bonds", "credit", "debt", "refinancing", "oil", "crude", "gas", "gold", "silver", "copper", "commodities",
+    "bitcoin", "crypto", "ether", "stablecoin", "bank", "banks", "lender", "lenders", "insurer", "company", "companies", "firm",
+    "ceo", "valuation", "billion", "million", "dividend", "buyback", "layoffs", "chipmaker", "chips", "semiconductor", "startup",
+    "bolsa", "bolsas", "acciones", "accionistas", "ibex", "beneficio", "beneficios", "resultados", "ventas", "facturacion",
+    "cotiza", "cotizacion", "fusion", "adquisicion", "compra", "opa", "salida a bolsa", "inversion", "inversiones", "inversores",
+    "fondo", "fondos", "empresa", "empresas", "compania", "companias", "millones", "deuda", "refinancia", "dividendo", "banco",
+    "bancos", "petroleo", "oro", "criptomonedas", "aseguradora", "consejero delegado", "valoracion", "despidos", "ere",
+])
 PISTAS_US = patron(["u.s", "fed", "fomc", "powell", "treasury", "treasuries", "white house", "congress", "trump", "washington",
                     "wall street", "america", "american", "estados unidos", "ee. uu", "eeuu", "nonfarm", "payrolls"])
 PISTAS_EU = patron(["ecb", "bce", "lagarde", "euro", "eurozone", "euro area", "zona euro", "europe", "european", "europa",
@@ -131,11 +145,11 @@ PISTAS_EU = patron(["ecb", "bce", "lagarde", "euro", "eurozone", "euro area", "z
 
 
 def clasificar(titulo, region_fuente):
-    """Devuelve (tipo, region): tipo 'macro' o 'micro'; region US, EU o BC."""
+    """Devuelve (tipo, region): tipo 'macro', 'micro' u 'otra' (no se muestra); region US, EU o BC."""
     t = normal(titulo)
     if region_fuente == "BC":
         return "macro", "BC"
-    tipo = "macro" if MACRO.search(t) else "micro"
+    tipo = "macro" if MACRO.search(t) else "micro" if MERCADO.search(t) else "otra"
     # "US" solo cuenta en mayúsculas, para no confundirlo con el pronombre inglés "us"
     us = bool(PISTAS_US.search(t) or re.search(r"(?<![A-Za-z])US(?![A-Za-z])", titulo))
     eu = bool(PISTAS_EU.search(t))
