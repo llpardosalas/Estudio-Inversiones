@@ -32,9 +32,17 @@
       return memoria;
     } catch (e) { return (memoria = []); }
   }
+  // devuelve false si el navegador no tiene espacio (sobre todo por imágenes grandes)
   function guardar(lista) {
-    memoria = lista;
-    try { localStorage.setItem(CLAVE, JSON.stringify(lista)); } catch (e) { /* sin almacenamiento: queda en memoria */ }
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(lista));
+      memoria = lista;
+      return true;
+    } catch (e) {
+      if (e && (e.name === "QuotaExceededError" || e.code === 22 || e.code === 1014)) return false;
+      memoria = lista; // sin almacenamiento disponible: queda en memoria mientras la página esté abierta
+      return true;
+    }
   }
   const hoy = () => new Date().toISOString().slice(0, 10);
   const fmt = (iso) => (iso ? new Date(iso.slice(0, 10) + "T00:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }) : "");
@@ -167,13 +175,16 @@
     ev.preventDefault();
     const datos = leerFormulario();
     const lista = leer();
-    if (st.editando) {
-      guardar(lista.map((x) => (x.id === st.editando ? { ...x, ...datos, actualizado: hoy() } : x)));
-    } else {
-      lista.push({ id: Date.now().toString(36), creado: hoy(), actualizado: hoy(), ...datos, precio_inicial: precioActual(datos.activo), resultado: null });
-      guardar(lista);
-      try { localStorage.removeItem(CLAVE_BORRADOR); } catch (e) { /* nada */ }
+    const nueva = st.editando
+      ? lista.map((x) => (x.id === st.editando ? { ...x, ...datos, actualizado: hoy() } : x))
+      : [...lista, { id: Date.now().toString(36), creado: hoy(), actualizado: hoy(), ...datos, precio_inicial: precioActual(datos.activo), resultado: null }];
+    if (!st.editando) { try { localStorage.removeItem(CLAVE_BORRADOR); } catch (e) { /* nada */ } }
+    if (!guardar(nueva)) {
+      $("#an-borrador").textContent = "No se ha podido guardar: el navegador no tiene más espacio. Quita alguna imagen o usa capturas más pequeñas.";
+      $("#an-borrador").classList.add("neg");
+      return;
     }
+    $("#an-borrador").classList.remove("neg");
     cerrarEditor();
     pintar();
   });
@@ -270,6 +281,7 @@
       boton("Ambigua", () => marcar(x.id, "ambigua"));
     } else if (x.resultado) boton("Deshacer evaluación", () => marcar(x.id, null));
     boton("Editar", () => abrirEditor(x));
+    boton("Exportar PDF", () => exportarPDF(x));
     if (x.activo && x.activo.startsWith("tec:")) boton("Ver gráfico", async () => { await window.EstudioTecnico.cargar(); window.EstudioTecnico.abrir(x.activo.slice(4)); });
     if (x.activo && x.activo.startsWith("macro:") && window.Estudio && window.Estudio.porId[x.activo.slice(6)]) boton("Ver gráfico", () => window.Estudio.abrirDetalle(x.activo.slice(6)));
     let confirmar = null;
@@ -282,6 +294,62 @@
     });
     li.append(botones);
     return li;
+  }
+
+  // ------------------------------------------------------------ informe en PDF de un análisis
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function exportarPDF(x) {
+    const aHTML = (t) => (window.EstudioEditor ? window.EstudioEditor.aHTML(t) : esc(t).replace(/\n/g, "<br>"));
+    const r = x.score && x.score.resultado;
+    const pa = precioActual(x.activo);
+    const cambio = x.precio_inicial && pa ? (pa.valor / x.precio_inicial.valor - 1) * 100 : null;
+    const secciones = SECCIONES.filter(([k]) => x.secciones && x.secciones[k])
+      .map(([k, t]) => `<section><h2>${esc(t)}</h2><div class="txt">${aHTML(x.secciones[k])}</div></section>`).join("");
+    const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(x.titulo)}</title>
+<style>
+@page { size: A4; margin: 16mm; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 11pt/1.55 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1d2e; margin: 0; }
+header { border-bottom: 3px solid #1D1B77; padding-bottom: 8px; margin-bottom: 14px; }
+h1 { font-size: 19pt; margin: 0 0 4px; color: #1D1B77; line-height: 1.25; }
+.meta { color: #6b7088; font-size: 9.5pt; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 9pt; font-weight: 600; }
+.alcista { background: #e3f4ea; color: #1a8a4a; } .bajista { background: #fbe6e4; color: #c0392b; } .neutral { background: #eceef6; color: #4b5068; }
+.cajas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.cajas div { border: 1px solid #dfe2ee; border-radius: 6px; padding: 6px 9px; } .cajas span { display: block; color: #6b7088; font-size: 8.5pt; } .cajas b { font-size: 11.5pt; }
+h2 { font-size: 12.5pt; color: #233B97; margin: 16px 0 4px; break-after: avoid; }
+.txt h3 { font-size: 11.5pt; color: #233B97; margin: 8px 0 2px; } .txt p { margin: 0 0 6px; } .txt ul, .txt ol { margin: 2px 0 6px; padding-left: 20px; }
+.txt mark { background: #fff2a8; } .txt img { max-width: 100%; max-height: 120mm; height: auto; display: block; margin: 8px 0; border-radius: 4px; break-inside: avoid; }
+.hipo { border-left: 4px solid #1D7EC4; background: #f2f6fc; padding: 8px 12px; margin: 14px 0; break-inside: avoid; }
+.bloques { width: 100%; border-collapse: collapse; font-size: 9.5pt; } .bloques td { padding: 3px 4px; border-bottom: 1px solid #eceef6; } .bloques td:last-child { text-align: right; font-weight: 600; }
+.pos { color: #1a8a4a; } .neg { color: #c0392b; }
+footer { margin-top: 20px; color: #6b7088; font-size: 8pt; border-top: 1px solid #dfe2ee; padding-top: 6px; }
+</style></head><body>
+<header><h1>${esc(x.titulo)}</h1>
+<div class="meta"><span>${esc(nombreActivo(x.activo))}</span><span>${esc(x.tipo)}</span><span>${esc(HORIZONTE[x.horizonte] || "")}</span><span>Creado el ${esc(fmt(x.creado))}${x.actualizado && x.actualizado !== x.creado ? ` · actualizado el ${esc(fmt(x.actualizado))}` : ""}</span><span class="chip ${esc(x.sesgo)}">${esc(SESGO[x.sesgo] || x.sesgo)}</span></div></header>
+<div class="cajas">
+${r ? `<div><span>Investment Score</span><b>${r.veredicto === "INCOMPLETO" ? "Incompleto" : `${nf(0).format(r.score * 100)} % · ${esc(r.veredicto)}`}</b></div>` : ""}
+${x.precio_inicial ? `<div><span>Precio al analizar</span><b>${nf(2).format(x.precio_inicial.valor)}</b> <small>${esc(fmt(x.precio_inicial.fecha))}</small></div>` : ""}
+${pa ? `<div><span>Precio actual</span><b>${nf(2).format(pa.valor)}</b> <small>${esc(fmt(pa.fecha))}</small></div>` : ""}
+${cambio != null ? `<div><span>Desde el análisis</span><b class="${cambio >= 0 ? "pos" : "neg"}">${cambio >= 0 ? "+" : ""}${nf(1).format(cambio)} %</b></div>` : ""}
+</div>
+${r && r.bloques ? `<h2>Investment Score por bloques</h2><table class="bloques">${r.bloques.map((b) => `<tr><td>${esc(b.nombre)}</td><td>${b.pct == null ? "—" : `${nf(0).format(b.pct * 100)} %`}</td></tr>`).join("")}</table>${r.tamano ? `<p class="meta">${esc(r.tamano)}</p>` : ""}` : ""}
+${secciones}
+${x.prediccion ? `<div class="hipo"><b>Hipótesis:</b> ${esc(x.prediccion)}<br>Confianza ${esc(x.confianza)} %${x.revision ? ` · revisar el ${esc(fmt(x.revision))}` : ""}${x.resultado ? ` · resultado: <b>${esc(x.resultado)}</b>` : ""}</div>` : ""}
+<footer>Exportado el ${new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}. Herramienta de estudio, no asesoramiento financiero.</footer>
+<script>window.onload = () => setTimeout(() => window.print(), 400);<\/script>
+</body></html>`;
+    const w = window.open("", "_blank");
+    if (!w) { alertaVentana(); return; }
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+  }
+  function alertaVentana() {
+    const n = $("#an-lista");
+    const p = el("p", "aviso", "El navegador ha bloqueado la ventana del PDF. Permite las ventanas emergentes para esta web y vuelve a pulsar «Exportar PDF».");
+    n.before(p);
+    setTimeout(() => p.remove(), 8000);
   }
 
   function marcar(id, resultado) {

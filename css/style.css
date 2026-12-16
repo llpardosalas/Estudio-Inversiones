@@ -402,3 +402,11 @@ select, input, textarea { background: var(--bg); border: 1px solid var(--line); 
 .nemp .noticias { margin: 0 0 8px; }
 .nemp .card__title .ticker { margin-left: 8px; }
 #not-regiones [hidden] { display: none; }
+
+/* imágenes en los análisis */
+.edt__area img, .an__texto img { max-width: 100%; height: auto; display: block; margin: 8px 0; border-radius: 6px; border: 1px solid var(--line); }
+.edt--soltar { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(29,126,196,.2); }
+.edt__nota { font-size: 12px; color: var(--muted); padding: 0 12px; }
+.edt__nota:empty { display: none; }
+.edt__nota:not(:empty) { padding: 4px 12px 6px; }
+.edt__area img { max-height: 360px; width: auto; }

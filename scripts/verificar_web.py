@@ -133,6 +133,7 @@ try:
         pg.click("#an-form button[type=submit]")
         pg.wait_for_timeout(500)
         resultado["comprobaciones"]["analisis_guardados"] = pg.locator("#an-lista > li").count()
+        resultado["comprobaciones"]["analisis_boton_pdf"] = pg.locator("#an-lista button", has_text="Exportar PDF").count()
         pg.locator("#an-lista details summary").first.click()
         captura(pg, "analisis", full_page=True)
 
