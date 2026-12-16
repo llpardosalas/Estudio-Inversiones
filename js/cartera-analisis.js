@@ -11,6 +11,10 @@
   const eur = (x) => (ok(x) ? `${nf(0).format(x)} €` : "—");
   const pc = (x, d = 1) => (ok(x) ? `${nf(d).format(x * 100)} %` : "—");
   const rango = (r) => (r[0] === r[1] ? pc(r[0], 0) : `${pc(r[0], 0)}-${pc(r[1], 0)}`);
+  // nombre de categoría dentro de una frase: sin el prefijo de subcategoría y con minúscula inicial salvo siglas (ETFs)
+  const corto = (n) => n.replace("· de ella, ", "").replace(/^([A-ZÁÉÍÓÚ])(?=[a-záéíóúñ])/, (m) => m.toLowerCase());
+  // los perfiles con nombre propio (Pardo) conservan la mayúscula
+  const nomPerfil = (n) => (["Conservador", "Moderado", "Dinámico"].includes(n) ? n.toLowerCase() : n);
   const CLAVE = "estudio.cartera.analisis.v1";
   const CATEGORIAS = [
     ["rv", "Renta variable (total)"], ["etf", "· de ella, ETFs y fondos"], ["acciones", "· de ella, acciones individuales"], ["satelites", "· de ella, satélites"], ["rf", "Renta fija"], ["liquidez", "Liquidez"],
@@ -53,13 +57,13 @@
       if (actual > obj[1] + 1e-9) { estado = "por encima"; ajuste = -(actual - obj[1]) * total; }
       else if (actual < obj[0] - 1e-9) { estado = "por debajo"; ajuste = (obj[0] - actual) * total; }
       r.asignacion.push({ k, nombre, actual, objetivo: obj, centro: perfil.centro ? perfil.centro[k] : null, estado, ajuste });
-      if (estado === "por encima") rec(["rv", "rf", "cripto"].includes(k) ? "alta" : "media", `Reducir ${nombre.replace("· de ella, ", "").toLowerCase()} del ${pc(actual)} al ${pc(obj[1], 0)} como máximo`, `Tu perfil ${perfil.nombre.toLowerCase()} marca ${rango(obj)}. Supone mover unos ${eur(-ajuste)} hacia las categorías que están por debajo, empezando por las aportaciones nuevas.`, -ajuste);
-      if (estado === "por debajo") rec("media", `Aumentar ${nombre.toLowerCase()} del ${pc(actual)} al ${pc(obj[0], 0)} como mínimo`, `Tu perfil ${perfil.nombre.toLowerCase()} marca ${rango(obj)}. Faltan unos ${eur(ajuste)}; lo más eficiente es destinar ahí las próximas aportaciones.`, ajuste);
+      if (estado === "por encima") rec(["rv", "rf", "cripto"].includes(k) ? "alta" : "media", `Reducir ${corto(nombre)} del ${pc(actual)} al ${pc(obj[1], 0)} como máximo`, `Tu perfil ${nomPerfil(perfil.nombre)} marca ${rango(obj)}. Supone mover unos ${eur(-ajuste)} hacia las categorías que están por debajo, empezando por las aportaciones nuevas.`, -ajuste);
+      if (estado === "por debajo") rec("media", `Aumentar ${corto(nombre)} del ${pc(actual)} al ${pc(obj[0], 0)} como mínimo`, `Tu perfil ${nomPerfil(perfil.nombre)} marca ${rango(obj)}. Faltan unos ${eur(ajuste)}; lo más eficiente es destinar ahí las próximas aportaciones.`, ajuste);
     });
     const fuera = r.asignacion.filter((a) => a.objetivo && a.estado !== "dentro");
     if (pendiente) rec("media", `Definir los objetivos del perfil ${perfil.nombre}`, "Todavía no tiene porcentajes por categoría, así que no se puede comprobar si el reparto de tu cartera es el que buscas. El resto del análisis sí se aplica.");
-    else if (!fuera.length) r.ventajas.push(`La asignación encaja con tu perfil ${perfil.nombre.toLowerCase()} en todas las categorías.`);
-    else r.desventajas.push(`${fuera.length} categoría${fuera.length > 1 ? "s" : ""} fuera de los rangos de tu perfil: ${fuera.map((a) => a.nombre.replace("· de ella, ", "").toLowerCase()).join(", ")}.`);
+    else if (!fuera.length) r.ventajas.push(`La asignación encaja con tu perfil ${nomPerfil(perfil.nombre)} en todas las categorías.`);
+    else r.desventajas.push(`${fuera.length} categoría${fuera.length > 1 ? "s" : ""} fuera de los rangos de tu perfil: ${fuera.map((a) => corto(a.nombre)).join(", ")}.`);
 
     // horizonte y colchón
     if (w.rv > hz.rv_max) { rec("alta", `Bajar la renta variable al ${pc(hz.rv_max, 0)} como máximo`, `Con un horizonte ${hz.nombre.toLowerCase()} una caída fuerte puede no recuperarse a tiempo. Ahora tienes un ${pc(w.rv)}.`, (w.rv - hz.rv_max) * total); r.desventajas.push("Demasiada renta variable para tu horizonte."); }
@@ -168,7 +172,7 @@
     const c = $("#ca-resultado");
     c.replaceChildren();
     if (!r || !r.total) { c.append(el("div", "aviso", "Añade posiciones en «Posiciones» y pulsa «Analizar cartera».")); return; }
-    $("#ca-analisis-estado").textContent = `Último análisis: ${new Date(r.fecha).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · perfil ${r.perfil.toLowerCase()}, horizonte ${r.horizonte.toLowerCase()}`;
+    $("#ca-analisis-estado").textContent = `Último análisis: ${new Date(r.fecha).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · perfil ${nomPerfil(r.perfil)}, horizonte ${r.horizonte.toLowerCase()}`;
 
     const top = el("div", "ca-top ca-top--an");
     const s = el("article", "card ca-salud");
@@ -189,21 +193,33 @@
     top.append(s, vd);
     c.append(top);
 
+    // recomendaciones en tres bloques tipo semáforo, uno debajo de otro
     const rc = el("article", "card");
     rc.append(el("h2", "card__title", "Recomendaciones"));
-    const ol = el("ol", "ca-recs");
-    r.recomendaciones.forEach((x) => {
-      const li = el("li", `ca-rec ca-rec--${x.prioridad}`);
-      const cab = el("div", "ca-rec__cab");
-      cab.append(el("span", `ca-prio ca-prio--${x.prioridad}`, x.prioridad), el("strong", null, x.que));
-      li.append(cab, el("p", "small", x.porque));
-      ol.append(li);
+    const bloques = el("div", "ca-semaforo");
+    [["alta", "Importante", "!"], ["media", "Medio", "•"], ["baja", "Leve", "i"]].forEach(([prio, titulo, icono]) => {
+      const lista = r.recomendaciones.filter((x) => x.prioridad === prio);
+      const b = el("section", `ca-sem ca-sem--${prio}`);
+      const cab = el("div", "ca-sem__cab");
+      cab.append(el("span", "ca-sem__icono", icono), el("span", "ca-sem__titulo", titulo), el("span", "ca-sem__n", String(lista.length)));
+      b.append(cab);
+      if (!lista.length) b.append(el("p", "ca-sem__vacio muted small", prio === "alta" ? "Nada urgente." : "Nada en este nivel."));
+      lista.forEach((x) => {
+        const d = el("details", `ca-rec ca-rec--${prio}`);
+        if (prio === "alta") d.open = true;
+        const sm = el("summary");
+        sm.append(el("span", "ca-rec__que", x.que));
+        if (ok(x.importe) && Math.abs(x.importe) >= 1) sm.append(el("span", "ca-rec__imp", `${nf(0).format(Math.abs(x.importe))} €`));
+        d.append(sm, el("p", "small", x.porque));
+        b.append(d);
+      });
+      bloques.append(b);
     });
-    rc.append(ol);
+    rc.append(bloques);
     c.append(rc);
 
     const asig = el("article", "card");
-    asig.append(el("h2", "card__title", `Asignación frente a tu perfil ${r.perfil.toLowerCase()}`));
+    asig.append(el("h2", "card__title", `Asignación frente a tu perfil ${nomPerfil(r.perfil)}`));
     const t = el("table", "tabla");
     const h = el("tr");
     ["Categoría", "Actual", "Objetivo", "Estado", "Ajuste orientativo"].forEach((x) => h.append(el("th", null, x)));

@@ -92,6 +92,7 @@
     ["titulo", "tipo", "horizonte", "sesgo", "prediccion", "revision"].forEach((k) => { if (datos[k] != null) f.elements[k].value = datos[k]; });
     if (datos.confianza) f.elements.confianza.value = String(datos.confianza);
     SECCIONES.forEach(([k]) => { f.elements[k].value = (datos.secciones && datos.secciones[k]) || ""; });
+    if (window.EstudioEditor) window.EstudioEditor.refrescarTodo(f);
     st.score = datos.score && datos.score.tipo ? copia(datos.score) : { tipo: "" };
     delete st.score.resultado;
     $("#an-score-tipo").value = st.score.tipo || "";
@@ -248,7 +249,15 @@
         if (x.score.resultado.tamano) d.append(el("p", "muted", x.score.resultado.tamano));
         cuerpo.append(d);
       }
-      conTexto.forEach(([k, t]) => { const d = el("div"); d.append(el("h4", null, t), el("p", null, x.secciones[k])); cuerpo.append(d); });
+      conTexto.forEach(([k, t]) => {
+        const d = el("div");
+        const txt = el("div", "an__texto");
+        // el HTML ya viene limpio del editor; se vuelve a limpiar por si llega de un fichero importado
+        if (window.EstudioEditor) txt.innerHTML = window.EstudioEditor.aHTML(x.secciones[k]);
+        else txt.textContent = x.secciones[k];
+        d.append(el("h4", null, t), txt);
+        cuerpo.append(d);
+      });
       det.append(cuerpo);
       li.append(det);
     }
