@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Lee los canales RSS/Atom de config/noticias.json y genera data/noticias/latest.json.
+"""Lee los canales RSS/Atom de config/noticias.json y genera:
+
+- data/noticias/latest.json: titulares de los medios, clasificados en macroeconómicos (economía, bancos
+  centrales, inflación, empleo...) y microeconómicos (mercados y empresas), con sus "temas del día".
+- data/noticias/empresas.json: titulares de cada acción de config/activos-tecnico.json (Yahoo Finance y
+  Google News por empresa). Al añadir una empresa, sus noticias aparecen en la siguiente actualización.
 
 Solo guarda titular, medio, fecha y enlace (no el texto de los artículos).
-Agrupa los titulares parecidos en "temas": cuantos más medios cubren un tema, más arriba sale.
 Solo usa la librería estándar.
 """
 import email.utils
@@ -11,12 +15,14 @@ import json
 import os
 import re
 import unicodedata
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG = os.path.join(ROOT, "config", "noticias.json")
+ACTIVOS = os.path.join(ROOT, "config", "activos-tecnico.json")
 OUT = os.path.join(ROOT, "data", "noticias")
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; estudio-inversiones/0.1; lector RSS personal)",
@@ -72,7 +78,7 @@ def limpiar(t):
 
 
 def leer_canal(contenido):
-    """Devuelve [(titulo, enlace, fecha)] de un RSS 2.0, RDF o Atom."""
+    """Devuelve [(titulo, enlace, fecha, medio)] de un RSS 2.0, RDF o Atom (medio puede ser None)."""
     raiz = ET.fromstring(contenido)
     for e in raiz.iter():  # quitar espacios de nombres para buscar por nombre simple
         if isinstance(e.tag, str) and "}" in e.tag:
@@ -87,9 +93,111 @@ def leer_canal(contenido):
             if alt:
                 enlace = alt[0].get("href") or enlace
         f = fecha(texto(it, "pubDate", "published", "updated", "date"))
+        medio = limpiar(texto(it, "source")) or None
         if titulo and enlace and enlace.startswith(("http://", "https://")):
-            out.append((titulo, enlace, f))
+            out.append((titulo, enlace, f, medio))
     return out
+
+
+# ---------------------------------------------------------------- macro o micro
+def normal(t):
+    t = unicodedata.normalize("NFKD", (t or "").lower())
+    return "".join(c for c in t if not unicodedata.combining(c))
+
+
+def patron(palabras):
+    return re.compile(r"(?<![a-z0-9])(" + "|".join(re.escape(p) for p in palabras) + r")(?![a-z0-9])")
+
+
+# economía en general: bancos centrales, precios, empleo, crecimiento, política fiscal y comercial
+MACRO = patron([
+    "fed", "fomc", "powell", "ecb", "bce", "lagarde", "boe", "bank of england", "central bank", "central banks", "banco central",
+    "bancos centrales", "interest rate", "interest rates", "rate cut", "rate cuts", "rate hike", "rate hikes", "tipos de interes",
+    "bajada de tipos", "subida de tipos", "inflation", "inflacion", "cpi", "ipc", "pce", "deflation", "deflacion", "gdp", "pib",
+    "recession", "recesion", "economy", "economic", "economia", "economica", "economico", "jobs report", "payrolls", "nonfarm",
+    "unemployment", "jobless", "labor market", "labour market", "wages", "paro", "desempleo", "empleo", "salarios",
+    "tariff", "tariffs", "arancel", "aranceles", "trade war", "trade deal", "guerra comercial", "deficit", "debt ceiling",
+    "public debt", "deuda publica", "treasury yields", "bond yields", "bund", "prima de riesgo", "budget", "presupuesto",
+    "presupuestos", "fiscal", "pmi", "retail sales", "ventas minoristas", "consumer confidence", "consumer spending",
+    "confianza del consumidor", "housing starts", "eurozone", "euro area", "zona euro", "imf", "fmi", "opec", "opep",
+    "growth forecast", "previsiones de crecimiento", "monetary policy", "politica monetaria", "stagflation", "estanflacion",
+])
+PISTAS_US = patron(["u.s", "fed", "fomc", "powell", "treasury", "treasuries", "white house", "congress", "trump", "washington",
+                    "wall street", "america", "american", "estados unidos", "ee. uu", "eeuu", "nonfarm", "payrolls"])
+PISTAS_EU = patron(["ecb", "bce", "lagarde", "euro", "eurozone", "euro area", "zona euro", "europe", "european", "europa",
+                    "europeo", "europea", "germany", "german", "alemania", "france", "french", "francia", "spain", "spanish",
+                    "espana", "italy", "italia", "uk", "britain", "british", "bank of england", "boe", "brussels", "bruselas",
+                    "bund", "ibex", "prima de riesgo"])
+
+
+def clasificar(titulo, region_fuente):
+    """Devuelve (tipo, region): tipo 'macro' o 'micro'; region US, EU o BC."""
+    t = normal(titulo)
+    if region_fuente == "BC":
+        return "macro", "BC"
+    tipo = "macro" if MACRO.search(t) else "micro"
+    # "US" solo cuenta en mayúsculas, para no confundirlo con el pronombre inglés "us"
+    us = bool(PISTAS_US.search(t) or re.search(r"(?<![A-Za-z])US(?![A-Za-z])", titulo))
+    eu = bool(PISTAS_EU.search(t))
+    region = "US" if us and not eu else "EU" if eu and not us else region_fuente
+    return tipo, region
+
+
+# ---------------------------------------------------------------- noticias por empresa
+ALIAS = {"googl": ["google", "alphabet"], "goog": ["google", "alphabet"], "amzn": ["aws"], "meta": ["facebook", "instagram"],
+         "unh": ["unitedhealth", "optum"]}
+
+
+def busqueda_google(nombre, ticker):
+    base = ticker.split(".")[0].replace("^", "")
+    if ticker.endswith(".MC"):
+        q, extra = f'"{nombre}" bolsa OR acciones', "hl=es&gl=ES&ceid=ES:es"
+    elif "." in ticker:
+        q, extra = f'"{nombre}" shares OR stock', "hl=en-GB&gl=GB&ceid=GB:en"
+    else:
+        q, extra = f'"{nombre}" OR {base} stock', "hl=en-US&gl=US&ceid=US:en"
+    return f"https://news.google.com/rss/search?q={urllib.parse.quote(q + ' when:7d')}&{extra}"
+
+
+def noticias_empresas(leer, ahora):
+    with open(ACTIVOS, encoding="utf-8") as fh:
+        activos = [a for a in json.load(fh)["activos"] if a.get("grupo") == "acciones"]
+    limite = ahora - timedelta(days=7)
+    salida = []
+    for a in activos:
+        ticker = a["ticker"]
+        claves = {normal(a["nombre"]).split()[0], normal(ticker.split(".")[0])} | {normal(x) for x in ALIAS.get(a["id"], []) + a.get("alias", [])}
+        urls = [("Yahoo Finance", f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={urllib.parse.quote(ticker)}&region=US&lang=en-US"),
+                (None, busqueda_google(a["nombre"], ticker))]
+        items, errores, vistos = [], [], set()
+        for medio_def, url in urls:
+            try:
+                for titulo, enlace, fch, medio in leer_canal(leer(url)):
+                    medio = medio or medio_def or ""
+                    # Google News añade " - Medio" al final del titular
+                    if medio and titulo.endswith(f" - {medio}"):
+                        titulo = titulo[: -len(medio) - 3].strip()
+                    clave = re.sub(r"[^a-z0-9]", "", normal(titulo))[:80]
+                    if not titulo or clave in vistos or (fch and (fch < limite or fch > ahora + timedelta(hours=2))):
+                        continue
+                    vistos.add(clave)
+                    tn = normal(titulo)
+                    items.append({"titulo": titulo[:300], "enlace": enlace, "medio": medio,
+                                  "fecha": fch.replace(microsecond=0).isoformat() if fch else None,
+                                  "directa": any(re.search(r"(?<![a-z0-9])" + re.escape(c) + r"(?![a-z0-9])", tn) for c in claves if len(c) >= 2)})
+            except Exception as e:  # noqa: BLE001 - un canal caído no para el resto
+                errores.append(f"{url.split('?')[0]}: {getattr(e, 'code', '') or e.__class__.__name__}")
+        # primero las que nombran a la empresa; dentro, las más recientes
+        directas = sorted([i for i in items if i["directa"]], key=lambda i: i["fecha"] or "", reverse=True)
+        resto = sorted([i for i in items if not i["directa"]], key=lambda i: i["fecha"] or "", reverse=True)
+        elegidas = directas[:15] if len(directas) >= 5 else (directas + resto)[:10]
+        for i in elegidas:
+            i.pop("directa", None)
+        elegidas.sort(key=lambda i: i["fecha"] or "", reverse=True)
+        salida.append({"id": a["id"], "nombre": a["nombre"], "ticker": ticker, "noticias": elegidas,
+                       "error": "; ".join(errores) if not elegidas and errores else None})
+        print(f"{'OK' if elegidas else 'VACIO':<5} {a['id']:<10} {len(elegidas):>3} titulares {('· ' + '; '.join(errores)) if errores else ''}")
+    return salida
 
 
 def tokens(titulo):
@@ -176,12 +284,13 @@ def main(leer=None):
             except Exception as e:  # noqa: BLE001 - un medio caído no para el resto
                 errores.append(f"{url}: {getattr(e, 'code', '') or e.__class__.__name__}")
         n = 0
-        for titulo, enlace, fch in items:
+        for titulo, enlace, fch, _medio in items:
             clave = enlace.split("?")[0].rstrip("/")
             if clave in vistos or (fch and fch < limite) or (fch and fch > ahora + timedelta(hours=2)):
                 continue
             vistos.add(clave)
             n += 1
+            tipo, region = clasificar(titulo, f["region"])
             noticias.append({
                 "id": f"n{len(noticias)}",
                 "titulo": titulo[:300],
@@ -189,7 +298,8 @@ def main(leer=None):
                 "fecha": fch.replace(microsecond=0).isoformat() if fch else None,
                 "fuente": f["nombre"],
                 "fuente_id": f["id"],
-                "region": f["region"],
+                "region": region,
+                "tipo": tipo,
                 "idioma": f["idioma"],
                 "pago": bool(f.get("pago")),
                 "_tk": tokens(titulo),
@@ -200,6 +310,8 @@ def main(leer=None):
         print(f"{'OK' if ok else 'ERROR':<5} {f['id']:<14} {n:>4} titulares {('· ' + '; '.join(errores)) if errores else ''}")
 
     temas = agrupar(noticias)
+    temas_macro = agrupar([n for n in noticias if n["tipo"] == "macro"])
+    temas_micro = agrupar([n for n in noticias if n["tipo"] == "micro"])
     for n in noticias:
         n.pop("_tk", None)
     noticias.sort(key=lambda x: x["fecha"] or "", reverse=True)
@@ -207,11 +319,19 @@ def main(leer=None):
         "actualizado": ahora.replace(microsecond=0).isoformat(),
         "fuentes": estado,
         "temas": temas,
+        "temas_macro": temas_macro,
+        "temas_micro": temas_micro,
         "noticias": noticias,
     }
     with open(os.path.join(OUT, "latest.json"), "w", encoding="utf-8") as fh:
         json.dump(salida, fh, ensure_ascii=False, separators=(",", ":"))
-    print(f"\n{len(noticias)} titulares de {sum(1 for e in estado if e['ok'])}/{len(estado)} medios, {len(temas)} temas")
+    macro = sum(1 for n in noticias if n["tipo"] == "macro")
+    print(f"\n{len(noticias)} titulares de {sum(1 for e in estado if e['ok'])}/{len(estado)} medios: {macro} macro, {len(noticias) - macro} micro, {len(temas_macro)}+{len(temas_micro)} temas")
+
+    print("\nNoticias por empresa")
+    empresas = noticias_empresas(leer, ahora)
+    with open(os.path.join(OUT, "empresas.json"), "w", encoding="utf-8") as fh:
+        json.dump({"actualizado": ahora.replace(microsecond=0).isoformat(), "empresas": empresas}, fh, ensure_ascii=False, separators=(",", ":"))
 
 
 if __name__ == "__main__":

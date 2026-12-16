@@ -82,13 +82,33 @@ try:
         captura(pg, "empresa_ficha", full_page=False)
         pg.keyboard.press("Escape")
         pg.wait_for_timeout(300)
-        pg.click("[data-vista=noticias]")
+        # Fundamental → noticias de las empresas guardadas
+        pg.click("#fund-vistas [data-vista=noticias]")
+        pg.wait_for_selector("#nemp-lista .nemp", timeout=15000)
+        pg.wait_for_timeout(500)
+        resultado["comprobaciones"]["noticias_empresas"] = {
+            "empresas": pg.locator("#nemp-lista .nemp").count(),
+            "titulares": pg.locator("#nemp-lista .noticias li").count(),
+            "estado": pg.text_content("#nemp-estado"),
+        }
+        captura(pg, "fundamental_noticias", full_page=False)
+
+        # Macro → noticias macroeconómicas y microeconómicas
+        pg.click("#modulos [data-modulo=macro]")
+        pg.wait_for_timeout(500)
+        pg.click("#macro-vistas [data-vista=noticias]")
         pg.wait_for_selector("#noticias li", timeout=15000)
         pg.wait_for_timeout(500)
-        resultado["comprobaciones"]["noticias"] = pg.locator("#noticias li").count()
-        resultado["comprobaciones"]["temas"] = pg.locator("#temas > li").count()
-        pg.locator("#temas details").first.click()
-        captura(pg, "fundamental", full_page=False)
+        resultado["comprobaciones"]["noticias_macro"] = pg.locator("#noticias li").count()
+        resultado["comprobaciones"]["temas_macro"] = pg.locator("#temas > li").count()
+        resultado["comprobaciones"]["titulares_macro"] = pg.locator("#noticias li a").all_text_contents()[:8]
+        captura(pg, "macro_noticias", full_page=False)
+        pg.click("#not-tipos [data-tipo=micro]")
+        pg.wait_for_timeout(400)
+        resultado["comprobaciones"]["noticias_micro"] = pg.locator("#noticias li").count()
+        resultado["comprobaciones"]["titulares_micro"] = pg.locator("#noticias li a").all_text_contents()[:8]
+        pg.click("#macro-vistas [data-vista=indicadores]")
+        pg.wait_for_timeout(300)
 
         pg.click("[data-modulo=analisis]")
         pg.wait_for_timeout(800)

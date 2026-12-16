@@ -39,6 +39,13 @@
     <!-- ================= MÓDULO MACRO ================= -->
     <section id="modulo-macro">
       <div class="toolbar">
+        <div class="seg" id="macro-vistas" aria-label="Vista">
+          <button class="seg__btn is-active" type="button" data-vista="indicadores">Indicadores</button>
+          <button class="seg__btn" type="button" data-vista="noticias">Noticias</button>
+        </div>
+      </div>
+      <div id="macro-indicadores">
+      <div class="toolbar">
         <div class="seg" id="regiones" role="tablist" aria-label="Región">
           <button class="seg__btn is-active" data-region="US">EE. UU.</button>
           <button class="seg__btn" data-region="EA">Europa</button>
@@ -76,6 +83,45 @@
       </article>
 
       <div id="bloques"></div>
+      </div>
+
+      <div id="macro-noticias" hidden>
+        <div class="toolbar">
+          <div class="seg" id="not-tipos" aria-label="Tipo de noticias">
+            <button class="seg__btn is-active" type="button" data-tipo="macro">Macroeconómicas</button>
+            <button class="seg__btn" type="button" data-tipo="micro">Microeconómicas (mercados)</button>
+          </div>
+          <button class="estado" id="not-estado" type="button">Cargando…</button>
+        </div>
+        <div class="toolbar">
+          <div class="seg" id="not-regiones">
+            <button class="seg__btn is-active" type="button" data-region="">Todas</button>
+            <button class="seg__btn" type="button" data-region="US">EE. UU.</button>
+            <button class="seg__btn" type="button" data-region="EU">Europa</button>
+            <button class="seg__btn" type="button" data-region="BC">Bancos centrales</button>
+          </div>
+          <p class="muted small" id="not-explica"></p>
+        </div>
+        <div id="not-fuentes-estado" class="errores" hidden></div>
+
+        <article class="card" id="card-temas">
+          <h2 class="card__title">Temas del día <span class="muted">(lo que cubren a la vez más medios)</span></h2>
+          <ol class="temas" id="temas"></ol>
+        </article>
+
+        <article class="card" id="card-noticias">
+          <div class="card__head">
+            <h2 class="card__title">Últimos titulares</h2>
+            <div class="acciones">
+              <select id="not-fuente" aria-label="Medio"><option value="">Todos los medios</option></select>
+              <input type="search" id="not-buscar" placeholder="Buscar (ej.: Fed, Nvidia, inflación)">
+            </div>
+          </div>
+          <ul class="noticias" id="noticias"></ul>
+          <button class="btn" id="not-mas" type="button" hidden>Ver más</button>
+        </article>
+        <p class="muted small">Solo se muestran titulares y enlaces; la noticia se lee en el medio original. Los marcados con 🔒 son de pago. La separación entre macro y micro se hace por palabras clave del titular y puede fallar en algún caso.</p>
+      </div>
     </section>
 
     <!-- ================= TÉCNICO ================= -->
@@ -108,34 +154,12 @@
       </div>
 
       <div id="fund-noticias" hidden>
-      <div class="toolbar">
-        <div class="seg" id="not-regiones">
-          <button class="seg__btn is-active" data-region="">Todas</button>
-          <button class="seg__btn" data-region="US">EE. UU.</button>
-          <button class="seg__btn" data-region="EU">Europa</button>
-          <button class="seg__btn" data-region="BC">Bancos centrales</button>
+        <div class="toolbar">
+          <select id="nemp-empresa" aria-label="Empresa"><option value="">Todas mis empresas</option></select>
+          <button class="estado" id="nemp-estado" type="button">Cargando…</button>
         </div>
-        <button class="estado" id="not-estado" type="button">Cargando…</button>
-      </div>
-      <div id="not-fuentes-estado" class="errores" hidden></div>
-
-      <article class="card" id="card-temas">
-        <h2 class="card__title">Temas del día <span class="muted">(lo que cubren a la vez más medios)</span></h2>
-        <ol class="temas" id="temas"></ol>
-      </article>
-
-      <article class="card" id="card-noticias">
-        <div class="card__head">
-          <h2 class="card__title">Últimos titulares</h2>
-          <div class="acciones">
-            <select id="not-fuente" aria-label="Medio"><option value="">Todos los medios</option></select>
-            <input type="search" id="not-buscar" placeholder="Buscar (ej.: Fed, Nvidia, inflación)">
-          </div>
-        </div>
-        <ul class="noticias" id="noticias"></ul>
-        <button class="btn" id="not-mas" type="button" hidden>Ver más</button>
-      </article>
-      <p class="muted small">Solo se muestran titulares y enlaces; la noticia se lee en el medio original. Los marcados con 🔒 son de pago.</p>
+        <div id="nemp-lista"></div>
+        <p class="muted small">Titulares de los últimos 7 días de las empresas guardadas (Yahoo Finance y Google News), primero los que nombran a la empresa. Al añadir una empresa con «Añadir empresa», sus noticias aparecen en la siguiente actualización. Las noticias generales de mercado están en Macro → Noticias.</p>
       </div>
     </section>
 

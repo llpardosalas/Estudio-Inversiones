@@ -468,6 +468,7 @@
   }
 
   // ------------------------------------------------------------ secciones y módulos
+  document.addEventListener("estudio:redibujar-macro", () => requestAnimationFrame(() => document.querySelectorAll(".var canvas").forEach(dibujarSpark)));
   const ultimoDeGrupo = { estudio: "macro", cartera: "cartera" };
   $("#modulos").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-modulo]");

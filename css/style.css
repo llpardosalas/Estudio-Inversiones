@@ -396,3 +396,9 @@ select, input, textarea { background: var(--bg); border: 1px solid var(--line); 
 .edt__area mark, .an__texto mark { background: #fff2a8; color: inherit; padding: 0 2px; border-radius: 2px; }
 .an__texto { font-size: 14px; line-height: 1.55; }
 .form .edt-campo { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+
+/* el cuadro de texto con formato se puede agrandar arrastrando la esquina */
+.edt__area { resize: vertical; overflow: auto; max-height: 80vh; }
+.nemp .noticias { margin: 0 0 8px; }
+.nemp .card__title .ticker { margin-left: 8px; }
+#not-regiones [hidden] { display: none; }
