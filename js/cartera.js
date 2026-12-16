@@ -738,10 +738,51 @@
   }
 
   // ------------------------------------------------------------ informe en PDF (con el diálogo de impresión del navegador)
+  // dibuja una rueda aparte, sin animación y a buena resolución, solo para el PDF
+  function imagenRueda(v, gs) {
+    if (!window.Chart || !gs.length) return "";
+    const lienzo = document.createElement("canvas");
+    lienzo.width = 640;
+    lienzo.height = 640;
+    lienzo.style.cssText = "position:absolute;left:-10000px;top:0;width:640px;height:640px";
+    document.body.append(lienzo);
+    let url = "";
+    try {
+      const g = new Chart(lienzo, {
+        type: "doughnut",
+        data: { labels: gs.map((x) => x.nombre), datasets: [{ data: gs.map((x) => x.valor), backgroundColor: gs.map((x) => x.color), borderWidth: 4, borderColor: "#ffffff" }] },
+        options: {
+          responsive: false, animation: false, devicePixelRatio: 1, cutout: "62%",
+          plugins: { legend: { display: false }, tooltip: { enabled: false }, centro: { arriba: "Total", valor: eur(v.total) } },
+        },
+        plugins: [{
+          id: "centroPdf",
+          afterDraw(chart) {
+            const { ctx, chartArea: a } = chart;
+            const x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#6b7088";
+            ctx.font = "32px system-ui, sans-serif";
+            ctx.fillText("Total", x, y - 18);
+            ctx.fillStyle = "#1a1d2e";
+            ctx.font = "700 52px system-ui, sans-serif";
+            ctx.fillText(eur(v.total), x, y + 40);
+            ctx.restore();
+          },
+        }],
+      });
+      url = g.toBase64Image("image/png", 1);
+      g.destroy();
+    } catch (e) { url = ""; }
+    lienzo.remove();
+    return url;
+  }
+
   function exportarPDF() {
     const v = valorar();
     const gs = grupos(v);
-    const img = st.grafico && st.grafico.toBase64Image ? st.grafico.toBase64Image() : "";
+    const img = imagenRueda(v, gs);
     const fecha = new Date();
     const anio = String(fecha.getFullYear());
     const movs = st.movimientos.filter((m) => (m.fecha || "").startsWith(anio));
@@ -759,8 +800,8 @@ h1 { font-size: 18pt; margin: 0; color: #1D1B77; } h2 { font-size: 12pt; color: 
 .muted { color: #6b7088; font-size: 9pt; }
 .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
 .kpis div { border: 1px solid #dfe2ee; border-radius: 6px; padding: 6px 8px; } .kpis span { display: block; color: #6b7088; font-size: 8.5pt; } .kpis b { font-size: 12.5pt; }
-.rueda { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: center; }
-.rueda img { width: 200px; }
+.rueda { display: grid; grid-template-columns: 230px 1fr; gap: 20px; align-items: center; break-inside: avoid; }
+.rueda img { width: 230px; height: 230px; }
 .ley { list-style: none; margin: 0; padding: 0; } .ley li { display: grid; grid-template-columns: 12px 1fr 60px 90px; gap: 8px; padding: 2px 0; align-items: center; }
 .ley i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
 table { width: 100%; border-collapse: collapse; font-size: 9pt; } th { text-align: left; color: #6b7088; font-weight: 600; border-bottom: 1px solid #c9cde0; padding: 4px; }

@@ -153,6 +153,15 @@ try:
         pg.locator("#ca-tabla th", has_text="Activo").click()
         resultado["comprobaciones"]["cartera_orden_nombre"] = pg.locator("#ca-tabla tbody tr .nombre").all_text_contents()
         captura(pg, "cartera", full_page=True)
+        # informe PDF: debe llevar la imagen de la rueda
+        with pg.context.expect_page() as nueva:
+            pg.click("#ca-pdf")
+        inf = nueva.value
+        inf.wait_for_load_state()
+        inf.evaluate("window.print = () => {}")
+        resultado["comprobaciones"]["pdf_rueda_bytes"] = inf.eval_on_selector(".rueda img", "i => i.src.length") if inf.locator(".rueda img").count() else 0
+        captura(inf, "pdf", full_page=True)
+        inf.close()
         pg.click("#modulos [data-modulo=cartera-analisis]")
         pg.wait_for_selector(".ca-rec", timeout=20000)
         resultado["comprobaciones"]["cartera_salud"] = pg.text_content(".ca-salud__num")
