@@ -10,12 +10,12 @@
   const eur = (x, d = 0) => (ok(x) ? `${nf(d).format(x)} €` : "—");
   const pct = (x, d = 1) => (ok(x) ? `${x > 0 ? "+" : ""}${nf(d).format(x * 100)} %` : "—");
   const peso = (x) => (ok(x) ? `${nf(1).format(x * 100)} %` : "—");
-  const CLAVES = { pos: "estudio.cartera.posiciones.v1", aj: "estudio.cartera.ajustes.v1", cambio: "estudio.cartera.cambio" };
+  const CLAVES = { mov: "estudio.cartera.movimientos.v1", pos: "estudio.cartera.posiciones.v1", aj: "estudio.cartera.ajustes.v1", cambio: "estudio.cartera.cambio" };
   // colores fuera de la paleta de la marca: deben distinguirse bien entre sí en el gráfico
   const PALETA = ["#4E79A7", "#F28E2B", "#59A14F", "#E15759", "#76B7B2", "#EDC948", "#B07AA1", "#FF9DA7", "#9C755F", "#BAB0AC", "#2F4B7C", "#A05195"];
   const CRIPTO_ID = { BTC: "bitcoin", ETH: "ethereum", SOL: "solana", ADA: "cardano", XRP: "ripple", DOT: "polkadot", BNB: "binancecoin", DOGE: "dogecoin", USDT: "tether", USDC: "usd-coin", AVAX: "avalanche-2", LINK: "chainlink", LTC: "litecoin" };
 
-  const st = { carga: null, filtro: {}, orden: { col: "valor", dir: -1 }, cfg: null, posiciones: [], ajustes: {}, precios: {}, fx: { EUR: 1 }, fxFuente: "", agrupar: "clase", grafico: null, editando: null, sel: {}, ultimaAct: null, timer: null };
+  const st = { movimientos: [], op: null, carga: null, filtro: {}, orden: { col: "valor", dir: -1 }, cfg: null, posiciones: [], ajustes: {}, precios: {}, fx: { EUR: 1 }, fxFuente: "", agrupar: "clase", grafico: null, editando: null, sel: {}, ultimaAct: null, timer: null };
 
   // ------------------------------------------------------------ almacenamiento
   const leerLS = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch (e) { return def; } };
@@ -36,6 +36,8 @@
     st.cfg = await r.json();
     const vistos = new Set();
     st.posiciones = leerLS(CLAVES.pos, []).filter((p) => (vistos.has(p.id) ? false : vistos.add(p.id)));
+    st.movimientos = leerLS(CLAVES.mov, []);
+    prepararOperaciones();
     st.ajustes = Object.assign({ perfil: "moderado", horizonte: "largo", emergencia: false, clave: "" }, leerLS(CLAVES.aj, {}));
     prepararAjustes();
     prepararFormulario();
@@ -45,12 +47,15 @@
   const subclase = (c, id) => (clase(c) ? clase(c).subclases.find((s) => s.id === id) : null);
 
   // ------------------------------------------------------------ ajustes
-  function prepararAjustes() {
+  function ponerAjustes() {
     $("#aj-perfil").value = st.ajustes.perfil;
     $("#aj-horizonte").value = st.ajustes.horizonte;
     $("#aj-emergencia").checked = !!st.ajustes.emergencia;
     $("#aj-clave").value = st.ajustes.clave || "";
     resumenAjustes();
+  }
+  function prepararAjustes() {
+    ponerAjustes();
     const guardar = () => {
       st.ajustes.perfil = $("#aj-perfil").value;
       st.ajustes.horizonte = $("#aj-horizonte").value;
@@ -194,6 +199,7 @@
     pintarKpis(v);
     pintarRueda(v);
     pintarTabla(v);
+    pintarHistorial();
   }
 
   function pintarKpis(v) {
@@ -204,6 +210,9 @@
     item("Invertido", eur(v.coste));
     item("Ganancia / pérdida", eur(v.gp), pct(v.gpPct), v.gp >= 0 ? "pos" : "neg");
     item("Hoy", eur(v.hoyEur), pct(v.hoyPct, 2), v.hoyEur >= 0 ? "pos" : "neg");
+    const anio = String(new Date().getFullYear());
+    const real = st.movimientos.filter((m) => (m.fecha || "").startsWith(anio)).reduce((a, m) => a + (ok(m.gpEur) ? m.gpEur : 0), 0);
+    if (st.movimientos.length) item(`Realizado ${anio}`, eur(real), "ventas y traspasos", real >= 0 ? "pos" : "neg");
     const p = st.cfg.perfiles[st.ajustes.perfil];
     item("Perfil", p.nombre, st.cfg.horizontes[st.ajustes.horizonte].nombre);
   }
@@ -322,6 +331,7 @@
       });
       h.append(th);
     });
+    h.append(el("th", null, ""));
     const thead = el("thead");
     thead.append(h);
     const tb = el("tbody");
@@ -335,7 +345,7 @@
     });
     const total = filas.reduce((a, f) => a + (ok(f.valor) ? f.valor : 0), 0);
     $("#ca-f-cuenta").textContent = filas.length === v.filas.length ? "" : `${filas.length} de ${v.filas.length} posiciones · ${eur(total)} (${peso(v.total ? total / v.total : 0)} de la cartera)`;
-    if (!filas.length) { const tr = el("tr"); const td = el("td", "muted", v.filas.length ? "Ninguna posición cumple los filtros." : "Todavía no hay posiciones."); td.colSpan = 8; tr.append(td); tb.append(tr); }
+    if (!filas.length) { const tr = el("tr"); const td = el("td", "muted", v.filas.length ? "Ninguna posición cumple los filtros." : "Todavía no hay posiciones."); td.colSpan = 9; tr.append(td); tb.append(tr); }
     filas.forEach((f) => {
       const tr = el("tr");
       tr.id = `pos-${f.p.id}`;
@@ -359,6 +369,14 @@
       tdG.append(document.createTextNode(eur(f.gp)), el("div", "small", pct(f.gpPct)));
       tr.append(tdG);
       tr.append(el("td", f.hoy >= 0 ? "pos" : f.hoy < 0 ? "neg" : "", pct(f.hoy, 2)));
+      const tdA = el("td", "ca-acc");
+      [["venta", "Vender"], ["traspaso", "Traspasar"]].forEach(([tipo, txt]) => {
+        const b = el("button", "btn btn--mini", txt);
+        b.type = "button";
+        b.addEventListener("click", (e) => { e.stopPropagation(); abrirOperacion(f.p, tipo); });
+        tdA.append(b);
+      });
+      tr.append(tdA);
       tr.addEventListener("click", () => abrirFormulario(f.p));
       tb.append(tr);
     });
@@ -522,6 +540,7 @@
     } else { f.elements.divisa.value = "EUR"; f.elements.fuente.value = "auto"; }
     $("#pos-l-manual").hidden = f.elements.fuente.value !== "manual";
     $("#pos-titulo").textContent = p ? "Editar posición" : "Añadir posición";
+    $("#pos-vender").hidden = !p;
     const borrar = $("#pos-borrar");
     borrar.hidden = !p;
     borrar.dataset.confirmar = "";
@@ -530,12 +549,262 @@
     previsualizar();
   }
 
+  // ------------------------------------------------------------ ventas y traspasos
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const hoyISO = () => new Date().toISOString().slice(0, 10);
+  // de euros a la divisa indicada (al cambio actual)
+  const deEur = (x, mon) => (mon && mon !== "EUR" ? x * (st.fx[mon] || NaN) : x);
+
+  function prepararOperaciones() {
+    $("#op-cerrar").addEventListener("click", () => $("#op-dialogo").close());
+    $("#op-cancelar").addEventListener("click", () => $("#op-dialogo").close());
+    $("#op-tipo").addEventListener("click", (e) => { const b = e.target.closest("[data-tipo]"); if (b) ponerTipo(b.dataset.tipo); });
+    $("#op-todo").addEventListener("click", () => { $("#op-form").elements.cantidad.value = st.op.p.cantidad; resumenOperacion(); });
+    $("#op-form").addEventListener("input", resumenOperacion);
+    $("#op-form").addEventListener("change", resumenOperacion);
+    $("#op-form").addEventListener("submit", (e) => { e.preventDefault(); registrarOperacion(); });
+    $("#pos-vender").addEventListener("click", () => {
+      const p = st.posiciones.find((x) => x.id === st.editando);
+      $("#pos-dialogo").close();
+      if (p) abrirOperacion(p, "venta");
+    });
+  }
+
+  function ponerTipo(tipo) {
+    st.op.tipo = tipo;
+    document.querySelectorAll("#op-tipo .seg__btn").forEach((x) => x.classList.toggle("is-active", x.dataset.tipo === tipo));
+    $("#op-bloque-destino").hidden = tipo !== "traspaso";
+    $("#op-titulo").textContent = tipo === "venta" ? `Vender ${st.op.p.nombre}` : `Traspasar ${st.op.p.nombre}`;
+    $("#op-ok").textContent = tipo === "venta" ? "Registrar venta" : "Registrar traspaso";
+    resumenOperacion();
+  }
+
+  async function abrirOperacion(p, tipo) {
+    await cargarConfig();
+    const fila = valorar().filas.find((f) => f.p.id === p.id);
+    const fijo = !!(clase(p.clase) || {}).precio_fijo;
+    st.op = { p, tipo, fijo };
+    const f = $("#op-form");
+    f.reset();
+    f.elements.cantidad.value = "";
+    f.elements.precio.value = fijo ? 1 : fila && ok(fila.precioActual) ? +fila.precioActual.toPrecision(8) : "";
+    f.elements.precio.closest("label").hidden = fijo;
+    f.elements.cantidad.closest("label").firstChild.textContent = fijo ? "Importe a retirar " : "Cantidad a vender ";
+    f.elements.fecha.value = hoyISO();
+    $("#op-l-divisa").textContent = `(en ${p.divisa}; se propone el precio actual)`;
+    $("#op-sub").textContent = fijo
+      ? `Saldo: ${nf(2).format(p.cantidad)} ${p.divisa}`
+      : `Tienes ${nf(p.cantidad < 10 ? 4 : 2).format(p.cantidad)} · precio medio ${nf(2).format(p.precio)} ${p.divisa}${fila && ok(fila.precioActual) ? ` · precio actual ${nf(2).format(fila.precioActual)} ${p.divisa}` : ""}`;
+    const sel = f.elements.destino;
+    sel.replaceChildren();
+    st.posiciones.filter((x) => x.id !== p.id).forEach((x) => sel.append(new Option(`${x.nombre}${x.ticker ? ` (${x.ticker})` : ""}`, x.id)));
+    sel.append(new Option("Nueva posición…", "__nueva"));
+    ponerTipo(tipo);
+    $("#op-dialogo").showModal();
+  }
+
+  // calcula importe, coste y resultado de la operación que hay en el formulario
+  function calcularOperacion() {
+    const f = $("#op-form").elements, p = st.op.p;
+    const cant = Number(f.cantidad.value), precio = st.op.fijo ? 1 : Number(f.precio.value), com = Number(f.comisiones.value) || 0;
+    if (!(cant > 0) || !(precio > 0)) return null;
+    const parte = Math.min(cant / p.cantidad, 1);
+    const importeLoc = cant * precio - com;
+    const costeLoc = cant * p.precio + (p.comisiones || 0) * parte;
+    const importeEur = aEur(importeLoc, p.divisa), costeEur = aEur(costeLoc, p.divisa);
+    return { cant, precio, com, parte, importeLoc, costeLoc, importeEur, costeEur, gpEur: importeEur - costeEur, gpPct: costeLoc ? importeLoc / costeLoc - 1 : null };
+  }
+
+  function resumenOperacion() {
+    if (!st.op) return;
+    const f = $("#op-form").elements, p = st.op.p, r = calcularOperacion();
+    const dest = st.posiciones.find((x) => x.id === f.destino.value);
+    const destFijo = dest && (clase(dest.clase) || {}).precio_fijo;
+    $("#op-l-recibida").hidden = st.op.tipo !== "traspaso" || !dest || destFijo;
+    const out = $("#op-resumen");
+    out.replaceChildren();
+    $("#op-nota").textContent = "";
+    if (!r) return;
+    if (r.cant > p.cantidad * 1.000001) { $("#op-nota").textContent = `Solo tienes ${nf(4).format(p.cantidad)}.`; return; }
+    const linea = (t, v, cls) => { const d = el("div"); d.append(el("span", "muted small", t), el("strong", cls || "", v)); out.append(d); };
+    linea("Importe obtenido", `${eur(r.importeEur, 2)}${p.divisa !== "EUR" ? ` (${nf(2).format(r.importeLoc)} ${p.divisa})` : ""}`);
+    if (!st.op.fijo) {
+      linea("Coste de lo vendido", eur(r.costeEur, 2));
+      linea("Ganancia / pérdida realizada", `${eur(r.gpEur, 2)} · ${pct(r.gpPct)}`, r.gpEur >= 0 ? "pos" : "neg");
+    }
+    linea("Queda en cartera", r.parte >= 0.999999 ? "Nada: la posición se cierra" : nf(4).format(p.cantidad - r.cant));
+    if (st.op.tipo === "traspaso" && dest && !destFijo) {
+      const imp = deEur(r.importeEur, dest.divisa);
+      $("#op-ayuda-recibida").textContent = `(${dest.divisa}; dispones de ${nf(2).format(imp)} ${dest.divisa})`;
+      const q = Number(f.recibida.value);
+      if (q > 0) linea(`Nuevo precio medio de ${dest.nombre}`, `${nf(2).format((dest.cantidad * dest.precio + imp) / (dest.cantidad + q))} ${dest.divisa}`);
+    }
+    if (st.op.tipo === "traspaso" && f.destino.value === "__nueva") $("#op-nota").textContent = "Al registrar se abrirá el formulario para crear la posición de destino.";
+  }
+
+  function registrarOperacion() {
+    const f = $("#op-form").elements, p = st.op.p, r = calcularOperacion();
+    if (!r) { $("#op-nota").textContent = "Indica la cantidad y el precio."; return; }
+    if (r.cant > p.cantidad * 1.000001) { $("#op-nota").textContent = `Solo tienes ${nf(4).format(p.cantidad)}.`; return; }
+    const traspaso = st.op.tipo === "traspaso";
+    const dest = traspaso ? st.posiciones.find((x) => x.id === f.destino.value) : null;
+    const destFijo = dest && (clase(dest.clase) || {}).precio_fijo;
+    if (traspaso && dest && !destFijo && !(Number(f.recibida.value) > 0)) { $("#op-nota").textContent = `Indica cuántas unidades de ${dest.nombre} has comprado.`; return; }
+    const c = clase(p.clase), sc = subclase(p.clase, p.subclase);
+    st.movimientos.unshift({
+      id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      fecha: f.fecha.value || hoyISO(), tipo: traspaso ? "traspaso" : "venta",
+      nombre: p.nombre, ticker: p.ticker, clase: c ? c.nombre : p.clase, subclase: sc ? sc.nombre : "",
+      cantidad: r.cant, precioCompra: p.precio, precioVenta: r.precio, divisa: p.divisa, comisiones: r.com,
+      importeEur: r.importeEur, costeEur: st.op.fijo ? r.importeEur : r.costeEur, gpEur: st.op.fijo ? 0 : r.gpEur, gpPct: st.op.fijo ? 0 : r.gpPct,
+      destino: traspaso ? (dest ? dest.nombre : "Nueva posición") : "",
+    });
+    guardarLS(CLAVES.mov, st.movimientos);
+    // reducir o cerrar la posición vendida
+    if (r.parte >= 0.999999) st.posiciones = st.posiciones.filter((x) => x.id !== p.id);
+    else { p.comisiones = (p.comisiones || 0) * (1 - r.parte); p.cantidad -= r.cant; }
+    // sumar el importe al destino del traspaso
+    if (dest) {
+      const imp = deEur(r.importeEur, dest.divisa);
+      if (destFijo) dest.cantidad += imp;
+      else {
+        const q = Number(f.recibida.value);
+        dest.precio = (dest.cantidad * dest.precio + imp) / (dest.cantidad + q);
+        dest.cantidad += q;
+      }
+    }
+    guardarPosiciones();
+    $("#op-dialogo").close();
+    pintar();
+    actualizarPrecios();
+    if (traspaso && !dest) {
+      abrirFormulario(null).then(() => { $("#pos-nota").textContent = `Traspaso: dispones de ${eur(r.importeEur, 2)} de la venta de ${p.nombre}. Indica la cantidad comprada y su precio.`; });
+    }
+  }
+
+  function pintarHistorial() {
+    const ms = st.movimientos;
+    $("#ca-historial").hidden = !ms.length;
+    if (!ms.length) return;
+    const anio = String(new Date().getFullYear());
+    const suma = (lista) => lista.reduce((a, m) => a + (ok(m.gpEur) ? m.gpEur : 0), 0);
+    const delAnio = ms.filter((m) => (m.fecha || "").startsWith(anio));
+    const k = $("#ca-hist-kpis");
+    k.replaceChildren();
+    [[`Realizado en ${anio}`, suma(delAnio)], ["Realizado total", suma(ms)]].forEach(([t, v]) => {
+      const d = el("div", "ca-kpi");
+      d.append(el("span", "muted small", t), el("strong", v >= 0 ? "pos" : "neg", eur(v, 2)));
+      k.append(d);
+    });
+    const d = el("div", "ca-kpi");
+    d.append(el("span", "muted small", "Operaciones"), el("strong", null, String(ms.length)));
+    k.append(d);
+    const t = $("#ca-hist-tabla");
+    t.replaceChildren();
+    const h = el("tr");
+    ["Fecha", "Operación", "Activo", "Cantidad", "Compra → venta", "Importe", "Ganancia / pérdida", ""].forEach((x) => h.append(el("th", null, x)));
+    const thead = el("thead");
+    thead.append(h);
+    const tb = el("tbody");
+    [...ms].sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "")).forEach((m) => {
+      const tr = el("tr");
+      tr.append(el("td", null, new Date(`${m.fecha}T12:00:00`).toLocaleDateString("es-ES")));
+      tr.append(el("td", null, m.tipo === "traspaso" ? `Traspaso → ${m.destino}` : "Venta"));
+      const td = el("td");
+      td.append(el("span", "nombre", m.nombre));
+      if (m.ticker) td.append(el("span", "ticker", m.ticker));
+      tr.append(td);
+      tr.append(el("td", null, nf(m.cantidad < 10 ? 4 : 2).format(m.cantidad)));
+      tr.append(el("td", null, `${nf(2).format(m.precioCompra)} → ${nf(2).format(m.precioVenta)} ${m.divisa}`));
+      tr.append(el("td", null, eur(m.importeEur, 2)));
+      const tdG = el("td", m.gpEur >= 0 ? "pos" : "neg");
+      tdG.append(document.createTextNode(eur(m.gpEur, 2)), el("div", "small", pct(m.gpPct)));
+      tr.append(tdG);
+      const tdB = el("td");
+      const b = el("button", "btn btn--mini", "Quitar");
+      b.type = "button";
+      b.title = "Quita la operación del historial (no devuelve la posición)";
+      b.addEventListener("click", () => {
+        if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "¿Seguro?"; return; }
+        st.movimientos = st.movimientos.filter((x) => x.id !== m.id);
+        guardarLS(CLAVES.mov, st.movimientos);
+        pintar();
+      });
+      tdB.append(b);
+      tr.append(tdB);
+      tb.append(tr);
+    });
+    t.append(thead, tb);
+  }
+
+  // ------------------------------------------------------------ informe en PDF (con el diálogo de impresión del navegador)
+  function exportarPDF() {
+    const v = valorar();
+    const gs = grupos(v);
+    const img = st.grafico && st.grafico.toBase64Image ? st.grafico.toBase64Image() : "";
+    const fecha = new Date();
+    const anio = String(fecha.getFullYear());
+    const movs = st.movimientos.filter((m) => (m.fecha || "").startsWith(anio));
+    const real = movs.reduce((a, m) => a + (ok(m.gpEur) ? m.gpEur : 0), 0);
+    const filas = [...v.filas].sort((a, b) => (b.valor || 0) - (a.valor || 0));
+    const pl = (x) => (x >= 0 ? "pos" : "neg");
+    const perfil = st.cfg.perfiles[st.ajustes.perfil];
+    const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Cartera ${fecha.toISOString().slice(0, 10)}</title>
+<style>
+@page { size: A4; margin: 14mm; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 10.5pt/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1a1d2e; margin: 0; }
+header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #1D1B77; padding-bottom: 8px; margin-bottom: 14px; }
+h1 { font-size: 18pt; margin: 0; color: #1D1B77; } h2 { font-size: 12pt; color: #233B97; margin: 18px 0 6px; }
+.muted { color: #6b7088; font-size: 9pt; }
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
+.kpis div { border: 1px solid #dfe2ee; border-radius: 6px; padding: 6px 8px; } .kpis span { display: block; color: #6b7088; font-size: 8.5pt; } .kpis b { font-size: 12.5pt; }
+.rueda { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: center; }
+.rueda img { width: 200px; }
+.ley { list-style: none; margin: 0; padding: 0; } .ley li { display: grid; grid-template-columns: 12px 1fr 60px 90px; gap: 8px; padding: 2px 0; align-items: center; }
+.ley i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; } th { text-align: left; color: #6b7088; font-weight: 600; border-bottom: 1px solid #c9cde0; padding: 4px; }
+td { border-bottom: 1px solid #eceef6; padding: 4px; vertical-align: top; } tr { break-inside: avoid; }
+.r { text-align: right; white-space: nowrap; } .pos { color: #1a8a4a; } .neg { color: #c0392b; } small { color: #6b7088; }
+footer { margin-top: 18px; color: #6b7088; font-size: 8pt; border-top: 1px solid #dfe2ee; padding-top: 6px; }
+</style></head><body>
+<header><div><h1>Mi cartera</h1><div class="muted">Perfil ${esc(perfil.nombre)} · horizonte ${esc(st.cfg.horizontes[st.ajustes.horizonte].nombre.toLowerCase())}</div></div>
+<div class="muted">${fecha.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })} · ${fecha.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}</div></header>
+<div class="kpis">
+<div><span>Valor</span><b>${eur(v.total)}</b></div>
+<div><span>Invertido</span><b>${eur(v.coste)}</b></div>
+<div><span>Ganancia / pérdida</span><b class="${pl(v.gp)}">${eur(v.gp)} · ${pct(v.gpPct)}</b></div>
+<div><span>Realizado ${anio}</span><b class="${pl(real)}">${eur(real)}</b></div>
+<div><span>Posiciones</span><b>${v.filas.length}</b></div>
+</div>
+<h2>Distribución por ${{ clase: "clase de activo", subclase: "tipo", region: "región", posicion: "posición" }[st.agrupar] || "clase"}</h2>
+<div class="rueda">${img ? `<img src="${img}" alt="">` : "<div></div>"}<ul class="ley">${gs.map((g) => `<li><i style="background:${g.color}"></i><span>${esc(g.nombre)}</span><b class="r">${peso(g.peso)}</b><span class="r">${eur(g.valor)}</span></li>`).join("")}</ul></div>
+<h2>Posiciones</h2>
+<table><thead><tr><th>Activo</th><th class="r">Cantidad</th><th class="r">Precio compra</th><th class="r">Precio actual</th><th class="r">Valor</th><th class="r">Peso</th><th class="r">Ganancia / pérdida</th></tr></thead><tbody>
+${filas.map((f) => `<tr><td><b>${esc(f.p.nombre)}</b>${f.p.ticker ? ` <small>${esc(f.p.ticker)}</small>` : ""}<br><small>${esc([f.claseNombre, f.subNombre, f.p.region, f.p.sector].filter(Boolean).join(" · "))}</small></td>
+<td class="r">${nf(f.p.cantidad < 10 ? 4 : 2).format(f.p.cantidad)}</td><td class="r">${nf(2).format(f.p.precio)} ${esc(f.p.divisa)}</td>
+<td class="r">${ok(f.precioActual) ? nf(2).format(f.precioActual) : "—"} ${esc(f.p.divisa)}<br><small>${esc(f.q.fuente)}</small></td>
+<td class="r">${eur(f.valor)}</td><td class="r">${peso(f.peso)}</td><td class="r ${pl(f.gp)}">${eur(f.gp)}<br><small>${pct(f.gpPct)}</small></td></tr>`).join("")}
+</tbody></table>
+${movs.length ? `<h2>Ventas y traspasos de ${anio}</h2><table><thead><tr><th>Fecha</th><th>Operación</th><th>Activo</th><th class="r">Importe</th><th class="r">Ganancia / pérdida</th></tr></thead><tbody>
+${movs.map((m) => `<tr><td>${new Date(`${m.fecha}T12:00:00`).toLocaleDateString("es-ES")}</td><td>${m.tipo === "traspaso" ? `Traspaso → ${esc(m.destino)}` : "Venta"}</td><td>${esc(m.nombre)}</td><td class="r">${eur(m.importeEur, 2)}</td><td class="r ${pl(m.gpEur)}">${eur(m.gpEur, 2)} <small>${pct(m.gpPct)}</small></td></tr>`).join("")}</tbody></table>` : ""}
+<footer>Valores en euros al cambio del día. Herramienta de estudio, no asesoramiento financiero.</footer>
+<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
+</body></html>`;
+    const w = window.open("", "_blank");
+    if (!w) { $("#ca-estado-precios").textContent = "El navegador ha bloqueado la ventana del PDF. Permite las ventanas emergentes para esta web."; return; }
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+  }
+
   // ------------------------------------------------------------ eventos
   $("#ca-anadir").addEventListener("click", () => abrirFormulario(null));
   FILTROS.forEach(([sel]) => $(sel).addEventListener("change", (e) => { st.filtro[sel] = e.target.value; pintar(); }));
   $("#ca-f-texto").addEventListener("input", (e) => { st.filtro.texto = e.target.value; pintar(); });
   $("#ca-f-limpiar").addEventListener("click", () => { st.filtro = {}; $("#ca-f-texto").value = ""; pintar(); });
   $("#ca-refrescar").addEventListener("click", () => actualizarPrecios(true));
+  $("#ca-pdf").addEventListener("click", async () => { await cargarConfig(); exportarPDF(); });
   $("#ca-agrupar").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-por]");
     if (!b) return;
@@ -544,7 +813,7 @@
     pintar();
   });
   $("#ca-exportar").addEventListener("click", () => {
-    const datos = { exportado: new Date().toISOString(), posiciones: st.posiciones, ajustes: { ...st.ajustes, clave: "" } };
+    const datos = { exportado: new Date().toISOString(), posiciones: st.posiciones, movimientos: st.movimientos, ajustes: { ...st.ajustes, clave: "" } };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" }));
     a.download = `cartera-${new Date().toISOString().slice(0, 10)}.json`;
@@ -558,7 +827,8 @@
       const d = JSON.parse(await file.text());
       if (!Array.isArray(d.posiciones)) throw new Error();
       st.posiciones = d.posiciones;
-      if (d.ajustes) { st.ajustes = { ...st.ajustes, ...d.ajustes, clave: st.ajustes.clave }; guardarLS(CLAVES.aj, st.ajustes); prepararAjustes(); }
+      if (d.ajustes) { st.ajustes = { ...st.ajustes, ...d.ajustes, clave: st.ajustes.clave }; guardarLS(CLAVES.aj, st.ajustes); ponerAjustes(); }
+      if (Array.isArray(d.movimientos)) { st.movimientos = d.movimientos; guardarLS(CLAVES.mov, st.movimientos); }
       guardarPosiciones();
       actualizarPrecios(true);
     } catch (e) { $("#ca-estado-precios").textContent = "El fichero no tiene el formato de la cartera."; }
@@ -583,6 +853,6 @@
   window.EstudioCartera = {
     cargar: cargarConfig, valorar, actualizarPrecios,
     cfg: () => st.cfg, ajustes: () => st.ajustes, posiciones: () => st.posiciones,
-    ultimoCambio: () => leerLS(CLAVES.cambio, null), clase, subclase,
+    ultimoCambio: () => leerLS(CLAVES.cambio, null), clase, subclase, movimientos: () => st.movimientos,
   };
 })();

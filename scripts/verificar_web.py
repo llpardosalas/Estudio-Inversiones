@@ -154,6 +154,15 @@ try:
         resultado["comprobaciones"]["cartera_recs"] = pg.locator(".ca-rec").count()
         captura(pg, "cartera_analisis", full_page=True)
 
+        # venta parcial: registra la operación en el historial
+        pg.click("#modulos [data-modulo=cartera]")
+        pg.wait_for_timeout(800)
+        pg.locator("#ca-tabla tbody tr", has_text="Cuenta").locator("button", has_text="Vender").click()
+        pg.fill("#op-form input[name=cantidad]", "100")
+        pg.click("#op-ok")
+        pg.wait_for_timeout(800)
+        resultado["comprobaciones"]["cartera_historial"] = pg.locator("#ca-hist-tabla tbody tr").count()
+
         m = b.new_page(viewport={"width": 390, "height": 844})
         m.set_default_timeout(15000)
         m.on("pageerror", lambda e: resultado["errores"].append(f"movil pageerror: {e}"))

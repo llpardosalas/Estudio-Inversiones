@@ -145,6 +145,7 @@
         <div class="acciones">
           <button class="btn btn--primary" id="ca-anadir" type="button">+ Añadir posición</button>
           <button class="btn" id="ca-refrescar" type="button">↻ Actualizar precios</button>
+          <button class="btn" id="ca-pdf" type="button">Exportar PDF</button>
         </div>
         <span class="muted small" id="ca-estado-precios"></span>
       </div>
@@ -202,6 +203,15 @@
           <span class="muted small" id="ca-f-cuenta"></span>
         </div>
         <div class="tabla-wrap ca-tabla-wrap"><table class="tec-tabla ca-tabla" id="ca-tabla"></table></div>
+      </article>
+
+      <article class="card" id="ca-historial">
+        <div class="card__head">
+          <h2 class="card__title">Ventas y traspasos</h2>
+          <span class="muted small">Ganancias y pérdidas ya realizadas. Se guardan en este navegador.</span>
+        </div>
+        <div class="ca-hist-kpis" id="ca-hist-kpis"></div>
+        <div class="tabla-wrap"><table class="tec-tabla ca-tabla" id="ca-hist-tabla"></table></div>
       </article>
     </section>
 
@@ -428,7 +438,43 @@
       <div class="acciones pos-acciones">
         <button class="btn btn--primary" type="submit">Guardar</button>
         <button class="btn" type="button" id="pos-cancelar">Cancelar</button>
+        <button class="btn" type="button" id="pos-vender" hidden>Vender o traspasar</button>
         <button class="btn pos-borrar" type="button" id="pos-borrar" hidden>Borrar posición</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ================= VENDER O TRASPASAR ================= -->
+  <dialog id="op-dialogo" class="detalle">
+    <form id="op-form" method="dialog" novalidate>
+      <div class="detalle__head">
+        <div>
+          <h2 id="op-titulo">Vender</h2>
+          <p class="muted small" id="op-sub"></p>
+        </div>
+        <button class="btn btn--icon" type="button" id="op-cerrar" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="seg" id="op-tipo" role="group" aria-label="Tipo de operación">
+        <button class="seg__btn is-active" type="button" data-tipo="venta">Vender</button>
+        <button class="seg__btn" type="button" data-tipo="traspaso">Traspasar a otro activo</button>
+      </div>
+      <div class="form">
+        <label>Cantidad a vender
+          <span class="ca-clave"><input name="cantidad" type="number" step="any" min="0" required><button class="btn" type="button" id="op-todo">Todo</button></span>
+        </label>
+        <label>Precio de venta <span class="ayuda" id="op-l-divisa"></span><input name="precio" type="number" step="any" min="0" required></label>
+        <label>Fecha<input name="fecha" type="date" required></label>
+        <label>Comisiones <span class="ayuda">(opcional)</span><input name="comisiones" type="number" step="any" min="0"></label>
+      </div>
+      <div class="form" id="op-bloque-destino" hidden>
+        <label>Destino del dinero<select name="destino"></select></label>
+        <label id="op-l-recibida">Cantidad comprada del destino <span class="ayuda" id="op-ayuda-recibida"></span><input name="recibida" type="number" step="any" min="0"></label>
+      </div>
+      <div class="op-resumen" id="op-resumen"></div>
+      <p class="muted small" id="op-nota"></p>
+      <div class="acciones pos-acciones">
+        <button class="btn btn--primary" type="submit" id="op-ok">Registrar venta</button>
+        <button class="btn" type="button" id="op-cancelar">Cancelar</button>
       </div>
     </form>
   </dialog>

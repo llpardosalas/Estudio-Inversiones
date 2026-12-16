@@ -345,3 +345,16 @@ select, input, textarea { background: var(--bg); border: 1px solid var(--line); 
 .ca-ordenable:hover { color: var(--zafiro); }
 .form [hidden], .pos-busqueda[hidden], .ca-filtros [hidden] { display: none !important; }
 .btn[hidden] { display: none !important; }
+
+/* ventas, traspasos e historial */
+.btn--mini { padding: 3px 8px; font-size: 12px; }
+.ca-acc { white-space: nowrap; }
+.ca-acc .btn + .btn { margin-left: 4px; }
+#op-dialogo { width: min(640px, 96vw); }
+#op-tipo { margin: 4px 0 6px; }
+.op-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; padding: 10px 12px; background: rgba(35,59,151,.06); border-radius: 8px; }
+.op-resumen:empty { display: none; }
+.op-resumen div { display: grid; gap: 2px; }
+.ca-hist-kpis { display: flex; flex-wrap: wrap; gap: 24px; margin: 6px 0 10px; }
+.ca-hist-kpis .ca-kpi { border: 0; padding: 0; }
+#ca-historial[hidden] { display: none; }
