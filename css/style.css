@@ -410,3 +410,17 @@ select, input, textarea { background: var(--bg); border: 1px solid var(--line); 
 .edt__nota:empty { display: none; }
 .edt__nota:not(:empty) { padding: 4px 12px 6px; }
 .edt__area img { max-height: 360px; width: auto; }
+
+/* sincronización */
+.sync-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.sync-btn:hover { background: rgba(255,255,255,.18); }
+.sync-btn__punto { width: 8px; height: 8px; border-radius: 50%; background: #9aa3c7; }
+.sync-btn[data-estado="ok"] .sync-btn__punto { background: #3ecf7a; }
+.sync-btn[data-estado="sincronizando"] .sync-btn__punto, .sync-btn[data-estado="cambios"] .sync-btn__punto { background: #f2c14e; }
+.sync-btn[data-estado="error"] .sync-btn__punto { background: #ff6b5e; }
+@media (max-width: 720px) { #sync-btn-txt { display: none; } .sync-btn { padding: 7px; } }
+#sync-dialogo { width: min(620px, 96vw); }
+#sync-dialogo hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0 10px; }
+.sync-h3 { font-size: 15px; margin: 0 0 4px; }
+.sync-aviso { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.15); border-radius: 10px; padding: 10px 14px; z-index: 50; display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.sync-aviso[hidden] { display: none; }

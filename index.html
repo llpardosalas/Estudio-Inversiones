@@ -10,6 +10,12 @@
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1D1B77">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Estudio">
+  <!-- se carga primero: registra los cambios de datos para sincronizarlos entre dispositivos -->
+  <script src="js/sincronizar.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
@@ -22,6 +28,7 @@
         <button class="tab is-active" data-grupo="estudio">Análisis Inversiones</button>
         <button class="tab" data-grupo="cartera">Tu Cartera</button>
       </nav>
+      <button class="sync-btn" id="sync-btn" type="button" data-estado="off"><span class="sync-btn__punto" aria-hidden="true"></span><span id="sync-btn-txt">Sin sincronizar</span></button>
     </div>
     <div class="subnav">
       <nav class="subtabs" id="modulos" data-grupo="estudio" aria-label="Apartados">
@@ -466,6 +473,39 @@
         <button class="btn pos-borrar" type="button" id="pos-borrar" hidden>Borrar posición</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- ================= SINCRONIZACIÓN E INSTALACIÓN ================= -->
+  <div class="sync-aviso" id="sync-aviso" hidden>
+    Hay datos nuevos de tu otro dispositivo. <button class="btn btn--primary btn--mini" type="button" id="sync-aviso-recargar">Ver ahora</button>
+  </div>
+  <dialog id="sync-dialogo" class="detalle">
+    <div class="detalle__head">
+      <div>
+        <h2>Sincronizar y usar como app</h2>
+        <p id="sync-detalle" class="small muted"></p>
+      </div>
+      <button class="btn btn--icon" type="button" id="sync-cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <form id="sync-form" novalidate>
+      <p class="small">Tus datos (cartera, operaciones, análisis, ajustes y dibujos) se guardan <b>cifrados con tu contraseña</b> en un repositorio <b>privado</b> de tu GitHub. Pon los mismos tres datos en el ordenador y en el móvil.</p>
+      <div class="form">
+        <label>Repositorio privado <span class="ayuda">usuario/nombre</span><input name="repo" placeholder="llpardosalas/estudio-datos" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label>Clave de acceso de GitHub <span class="ayuda">github_pat_…</span><input name="token" type="password" autocomplete="off" spellcheck="false"></label>
+        <label class="form__wide">Contraseña de cifrado <span class="ayuda">mínimo 8 caracteres; la misma en todos tus dispositivos. Si la olvidas, los datos guardados en GitHub no se pueden recuperar.</span><input name="pass" type="password" autocomplete="new-password"></label>
+        <label class="ca-check form__wide"><input type="checkbox" id="sync-ver"> Mostrar la clave y la contraseña</label>
+      </div>
+      <div class="acciones pos-acciones">
+        <button class="btn btn--primary" type="submit">Conectar y sincronizar</button>
+        <button class="btn" type="button" id="sync-ahora" hidden>Sincronizar ahora</button>
+        <button class="btn pos-borrar" type="button" id="sync-desconectar" hidden>Desconectar este dispositivo</button>
+      </div>
+      <p class="muted small">La clave y la contraseña se guardan solo en este navegador. Desconectar no borra tus datos de este dispositivo.</p>
+    </form>
+    <hr>
+    <h3 class="sync-h3">Instalar como app</h3>
+    <p class="small muted" id="pwa-ayuda"></p>
+    <button class="btn btn--primary" type="button" id="pwa-instalar" hidden>Instalar la app</button>
   </dialog>
 
   <!-- ================= VENDER O TRASPASAR ================= -->
