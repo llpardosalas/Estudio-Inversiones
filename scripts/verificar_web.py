@@ -133,6 +133,7 @@ try:
         pg.click("#an-form button[type=submit]")
         pg.wait_for_timeout(500)
         resultado["comprobaciones"]["analisis_guardados"] = pg.locator("#an-lista > li").count()
+        pg.wait_for_timeout(1500)
         resultado["comprobaciones"]["pwa_service_worker"] = pg.evaluate("navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(r => r.length) : -1")
         resultado["comprobaciones"]["sync_boton"] = pg.text_content("#sync-btn-txt")
         resultado["comprobaciones"]["analisis_boton_pdf"] = pg.locator("#an-lista button", has_text="Exportar PDF").count()
