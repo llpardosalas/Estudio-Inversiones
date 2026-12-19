@@ -2,7 +2,6 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Estudio · Inversiones</title>
   <!-- Marca: nombre y logo (cambiar aquí, en img/logo.svg y en manifest.webmanifest) -->
@@ -17,18 +16,22 @@
   <!-- se carga primero: registra los cambios de datos para sincronizarlos entre dispositivos -->
   <script src="js/sincronizar.js"></script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/diseno.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 </head>
 <body>
   <header class="top">
-    <div class="top__row">
-      <a class="brand" href="./" aria-label="Inicio"><img src="img/logo.svg" alt="" width="34" height="34"><span class="brand__nombre">Estudio <span>· Inversiones</span></span></a>
-      <nav class="tabs" id="grupos" aria-label="Secciones">
-        <button class="tab is-active" data-grupo="estudio">Análisis Inversiones</button>
-        <button class="tab" data-grupo="cartera">Tu Cartera</button>
-      </nav>
-      <button class="sync-btn" id="sync-btn" type="button" data-estado="off"><span class="sync-btn__punto" aria-hidden="true"></span><span id="sync-btn-txt">Sin sincronizar</span></button>
+    <div class="top__barra">
+      <div class="top__row">
+        <a class="brand" href="./" aria-label="Inicio"><img src="img/logo.svg" alt="" width="34" height="34"><span class="brand__nombre">Estudio <span>· Inversiones</span></span></a>
+        <nav class="tabs" id="grupos" aria-label="Secciones">
+          <button class="tab is-active" data-grupo="estudio">Análisis Inversiones</button>
+          <button class="tab" data-grupo="cartera">Tu Cartera</button>
+        </nav>
+        <button class="sync-btn" id="sync-btn" type="button" data-estado="off"><span class="sync-btn__punto" aria-hidden="true"></span><span id="sync-btn-txt">Sin sincronizar</span></button>
+      </div>
     </div>
     <div class="subnav">
       <nav class="subtabs" id="modulos" data-grupo="estudio" aria-label="Apartados">
@@ -45,6 +48,7 @@
   <main class="wrap">
     <!-- ================= MÓDULO MACRO ================= -->
     <section id="modulo-macro">
+      <header class="hero"><h1>Macro</h1><p>Cómo está la economía de EE. UU., Europa y el mundo, y lo que cuentan los medios.</p></header>
       <div class="toolbar">
         <div class="seg" id="macro-vistas" aria-label="Vista">
           <button class="seg__btn is-active" type="button" data-vista="indicadores">Indicadores</button>
@@ -133,6 +137,7 @@
 
     <!-- ================= TÉCNICO ================= -->
     <section id="modulo-tecnico" hidden>
+      <header class="hero"><h1>Técnico</h1><p>Tendencia, momento y señales de tus activos.</p></header>
       <div class="toolbar">
         <p class="muted small">Pulsa un activo para abrir su gráfico. Cotizaciones diarias de Yahoo Finance (cierre del día anterior).</p>
         <button class="estado" id="tec-estado" type="button">Cargando…</button>
@@ -143,6 +148,7 @@
 
     <!-- ================= FUNDAMENTAL ================= -->
     <section id="modulo-fundamental" hidden>
+      <header class="hero"><h1>Fundamental</h1><p>Las cuentas de tus empresas y sus últimas noticias.</p></header>
       <div class="toolbar">
         <div class="seg" id="fund-vistas">
           <button class="seg__btn is-active" data-vista="empresas">Empresas</button>
@@ -172,6 +178,7 @@
 
     <!-- ================= TU CARTERA · POSICIONES ================= -->
     <section id="modulo-cartera" hidden>
+      <header class="hero"><p class="hero__eti">Valor de tu cartera</p><p class="hero__cifra" id="ca-hero-valor">—</p><p class="hero__sub" id="ca-hero-sub"></p></header>
       <div class="toolbar">
         <div class="acciones">
           <button class="btn btn--primary" id="ca-anadir" type="button">+ Añadir posición</button>
@@ -248,6 +255,7 @@
 
     <!-- ================= TU CARTERA · ANÁLISIS ================= -->
     <section id="modulo-cartera-analisis" hidden>
+      <header class="hero"><h1>Análisis de cartera</h1><p>Ventajas, riesgos y qué hacer, según tu perfil y el mercado.</p></header>
       <div class="toolbar">
         <div class="acciones">
           <button class="btn btn--primary" id="ca-analizar" type="button">Analizar cartera</button>
@@ -261,6 +269,7 @@
 
     <!-- ================= ANÁLISIS ================= -->
     <section id="modulo-analisis" hidden>
+      <header class="hero"><h1>Mis análisis</h1><p>Tus tesis, sus hipótesis y cómo han salido.</p></header>
       <div class="toolbar">
         <div class="seg" id="an-filtro">
           <button class="seg__btn is-active" data-estado="">Todos</button>
@@ -362,6 +371,14 @@
       <p class="muted small">Se guarda solo en este navegador. Exporta de vez en cuando para tener copia o pasarlo a otro dispositivo.</p>
     </section>
   </main>
+
+  <nav class="barra-inferior" id="barra-inferior" aria-label="Apartados">
+    <button type="button" data-ir="macro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Macro</button>
+    <button type="button" data-ir="tecnico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M8 8h-2v6h2M16 6v14M16 10h2v5h-2"/></svg>Técnico</button>
+    <button type="button" data-ir="fundamental"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Fundamental</button>
+    <button type="button" data-ir="analisis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg>Análisis</button>
+    <button type="button" data-ir="cartera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Cartera</button>
+  </nav>
 
   <footer class="foot">
     Fuentes: FRED (Federal Reserve Bank of St. Louis), BCE, Eurostat, OCDE, Yahoo Finance y los medios citados en cada titular. Herramienta de estudio personal: no es asesoramiento.
@@ -566,5 +583,6 @@
   <script src="js/analisis.js"></script>
   <script src="js/cartera.js"></script>
   <script src="js/cartera-analisis.js"></script>
+  <script src="js/diseno.js"></script>
 </body>
 </html>

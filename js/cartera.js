@@ -206,7 +206,15 @@
     const k = $("#ca-kpis");
     k.replaceChildren();
     const item = (t, val, sub, cls) => { const d = el("div", "ca-kpi"); d.append(el("span", "muted small", t), el("strong", cls || "", val)); if (sub) d.append(el("span", `small ${cls || "muted"}`, sub)); k.append(d); };
-    item("Valor de la cartera", eur(v.total), `${st.posiciones.length} posiciones`);
+    // cifra grande arriba (encabezado de la sección)
+    $("#ca-hero-valor").textContent = eur(v.total);
+    const sub = $("#ca-hero-sub");
+    sub.replaceChildren();
+    if (st.posiciones.length) {
+      sub.append(el("span", v.gp >= 0 ? "pos" : "neg", `${v.gp >= 0 ? "+" : ""}${eur(v.gp)} · ${pct(v.gpPct)}`),
+        document.createTextNode(` desde la compra · hoy `), el("span", v.hoyEur >= 0 ? "pos" : "neg", pct(v.hoyPct, 2)),
+        document.createTextNode(` · ${st.posiciones.length} posiciones`));
+    } else sub.textContent = "Añade tu primera posición para empezar.";
     item("Invertido", eur(v.coste));
     item("Ganancia / pérdida", eur(v.gp), pct(v.gpPct), v.gp >= 0 ? "pos" : "neg");
     item("Hoy", eur(v.hoyEur), pct(v.hoyPct, 2), v.hoyEur >= 0 ? "pos" : "neg");
