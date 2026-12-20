@@ -244,3 +244,79 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
 
 #macro-indicadores:not([hidden]), #macro-noticias:not([hidden]), #fund-empresas:not([hidden]), #fund-noticias:not([hidden]) { display: grid; gap: 22px; }
 @media (max-width: 720px) { #macro-indicadores:not([hidden]), #macro-noticias:not([hidden]), #fund-empresas:not([hidden]), #fund-noticias:not([hidden]) { gap: 18px; } }
+
+
+/* ================= movimiento suave ================= */
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, .card__title { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+button, a, summary { touch-action: manipulation; }
+
+/* indicador deslizante (el botón activo deja su fondo al indicador) */
+.con-indicador { position: relative; isolation: isolate; }
+.con-indicador > .indicador {
+  position: absolute; left: 0; top: 0; z-index: -1; border-radius: 999px; pointer-events: none; opacity: 0;
+  transition: transform .42s cubic-bezier(.32, .72, 0, 1), width .42s cubic-bezier(.32, .72, 0, 1), height .3s, opacity .2s;
+}
+.seg.con-indicador > .indicador, #grupos.con-indicador > .indicador { background: var(--zafiro); box-shadow: 0 1px 4px rgba(35, 59, 151, .28); }
+.seg.con-indicador .seg__btn.is-active, #grupos.con-indicador .tab.is-active { background: transparent; box-shadow: none; }
+#modulos.con-indicador > .indicador { background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .10), 0 0 0 .5px rgba(0, 0, 0, .04); }
+@media (prefers-color-scheme: dark) { #modulos.con-indicador > .indicador { background: #2c2c2e; box-shadow: none; } }
+#modulos.con-indicador .subtab.is-active { background: transparent; box-shadow: none; }
+.seg__btn, .tab, .subtab { position: relative; transition: color .3s var(--ease); }
+
+/* transición entre pantallas */
+::view-transition-old(root) { animation: vt-salir .18s var(--ease) both; }
+::view-transition-new(root) { animation: vt-entrar .34s var(--ease) both; }
+@keyframes vt-salir { to { opacity: 0; } }
+@keyframes vt-entrar { from { opacity: 0; transform: translateY(10px); } }
+.top { view-transition-name: cabecera; }
+.barra-inferior { view-transition-name: barra; }
+::view-transition-group(cabecera), ::view-transition-group(barra) { animation: none; }
+html.vt main > section:not([hidden]) { animation: none; }
+
+/* ventanas: salida suave */
+dialog.detalle.cerrando { animation: bajar .2s var(--ease) both; }
+dialog.detalle.cerrando::backdrop { animation: fundido-salir .2s var(--ease) both; }
+@keyframes bajar { to { opacity: 0; transform: translateY(12px) scale(.985); } }
+@keyframes fundido-salir { to { opacity: 0; } }
+@media (max-width: 720px) {
+  dialog.detalle.cerrando { animation: hoja-bajar .22s var(--ease) both; }
+  @keyframes hoja-bajar { to { transform: translateY(100%); } }
+}
+
+/* desplegables que se abren suavemente (navegadores que lo permiten) */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow: clip; transition: block-size .32s var(--ease), content-visibility .32s allow-discrete; }
+  details[open]::details-content { block-size: auto; }
+}
+summary { transition: color .2s; }
+
+/* tarjetas que aparecen al bajar */
+.revelar { opacity: 0; transform: translateY(16px); }
+.revelar.visto { opacity: 1; transform: none; transition: opacity .55s var(--ease), transform .55s cubic-bezier(.2, .7, .2, 1); }
+
+/* esqueletos de carga en vez de «Cargando…» */
+#bloques:empty, #temas:empty, #noticias:empty, #nemp-lista:empty, #cambios:empty {
+  display: block; min-height: 140px; border-radius: var(--radius);
+  background: linear-gradient(100deg, var(--relleno) 30%, rgba(118, 118, 128, .2) 50%, var(--relleno) 70%) 0 0 / 220% 100%;
+  animation: brillo 1.3s linear infinite;
+}
+#temas:empty, #noticias:empty, #cambios:empty { min-height: 72px; border-radius: 12px; list-style: none; }
+@keyframes brillo { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+
+/* tacto: respuesta inmediata al pulsar */
+.var, .card .noticias li, .tec-tabla tbody tr, #barra-inferior button, .sync-btn, .chip-op, summary { transition: transform .18s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease), color .2s; }
+#barra-inferior button:active, .sync-btn:active, .var:active { transform: scale(.96); }
+#barra-inferior button svg { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+#barra-inferior button.is-active svg { transform: translateY(-1px) scale(1.08); }
+a { transition: color .2s, opacity .2s; }
+
+/* barras de desplazamiento finas en el ordenador */
+@media (hover: hover) {
+  * { scrollbar-width: thin; scrollbar-color: rgba(118, 118, 128, .35) transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgba(118, 118, 128, .35); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+}
+@media (display-mode: standalone) { body { overscroll-behavior-y: none; } }
