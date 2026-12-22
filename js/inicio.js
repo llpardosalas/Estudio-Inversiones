@@ -81,25 +81,17 @@
     await window.EstudioTecnico.cargar();
     const d = window.EstudioTecnico.datos();
     if (!d) { ul.replaceChildren(el("li", "muted", "Sin cotizaciones todavía.")); return; }
-    const noticias = window.EstudioNoticias ? await window.EstudioNoticias.cargarActivos() : null;
-    const hace24 = Date.now() - 24 * 3600 * 1000;
-    const nuevas = (id) => {
-      const e = noticias && noticias.empresas.find((x) => x.id === id);
-      return e ? e.noticias.filter((n) => n.fecha && new Date(n.fecha) > hace24).length : 0;
-    };
     const motivo = (a) => {
       const m = [];
       if (ok(a.rsi) && a.rsi < 30) m.push(`RSI ${nf(0).format(a.rsi)}, sobreventa`);
       else if (ok(a.rsi) && a.rsi > 70) m.push(`RSI ${nf(0).format(a.rsi)}, sobrecompra`);
       if (ok(a.dist_max52) && a.dist_max52 > -2) m.push("en máximos de 52 semanas");
       if ((a.senales || []).length) m.push(a.senales[0]);
-      const n = nuevas(a.id);
-      if (n) m.push(`${n} ${n === 1 ? "noticia nueva" : "noticias nuevas"}`);
       if (!m.length && a.tendencia) m.push(`tendencia ${a.tendencia}`);
       return m.slice(0, 2).join(" · ");
     };
     const lista = d.activos.filter((a) => a.estado !== "error" && ok(a.var_1d))
-      .map((a) => ({ a, peso: Math.abs(a.var_1d) + (ok(a.rsi) && (a.rsi < 30 || a.rsi > 70) ? 2 : 0) + nuevas(a.id) * 0.3 }))
+      .map((a) => ({ a, peso: Math.abs(a.var_1d) + (ok(a.rsi) && (a.rsi < 30 || a.rsi > 70) ? 2 : 0) }))
       .sort((x, y) => y.peso - x.peso).slice(0, 6);
     ul.replaceChildren();
     lista.forEach(({ a }) => fila(ul, { titulo: a.nombre, detalle: motivo(a), derecha: pctS(a.var_1d, 2), claseDerecha: a.var_1d >= 0 ? "pos" : "neg", accion: () => window.EstudioFicha.abrir(a.id) }));

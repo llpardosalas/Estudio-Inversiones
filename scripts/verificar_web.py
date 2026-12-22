@@ -64,6 +64,8 @@ try:
         pg.wait_for_timeout(1200)
         pg.click(".tec-ind summary")
         pg.click("[data-herr=linea]")
+        pg.locator("#tec-chart-wrap").scroll_into_view_if_needed()
+        pg.wait_for_timeout(900)  # el desplazamiento es suave: esperar a que la página se quede quieta
         box = pg.locator("#tec-chart-wrap").bounding_box()
         x0, y0 = box["x"] + box["width"] * 0.45, box["y"] + 80
         pg.mouse.move(x0, y0)
@@ -71,6 +73,9 @@ try:
         pg.mouse.move(x0 + 250, y0 + 120, steps=8)
         pg.mouse.up()
         pg.click("[data-herr=rect]")
+        pg.wait_for_timeout(600)
+        box = pg.locator("#tec-chart-wrap").bounding_box()
+        x0, y0 = box["x"] + box["width"] * 0.45, box["y"] + 80
         pg.mouse.move(x0 - 300, y0 + 60)
         pg.mouse.down()
         pg.mouse.move(x0 - 120, y0 + 160, steps=8)
