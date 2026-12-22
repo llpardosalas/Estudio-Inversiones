@@ -253,10 +253,10 @@
       ctx.save();
       ctx.textAlign = "center";
       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted");
-      ctx.font = "12px system-ui, sans-serif";
+      ctx.font = `500 12px ${getComputedStyle(document.body).fontFamily}`;
       ctx.fillText(t.arriba, x, y - 10);
       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--ink");
-      ctx.font = "700 20px system-ui, sans-serif";
+      ctx.font = `650 22px ${getComputedStyle(document.body).fontFamily}`;
       ctx.fillText(t.valor, x, y + 14);
       ctx.restore();
     },
@@ -271,16 +271,21 @@
       const li = el("li");
       const dot = el("span", "ca-punto");
       dot.style.background = g.color;
-      li.append(dot, el("span", "ca-leyenda__nombre", g.nombre), el("span", "ca-leyenda__pct", peso(g.peso)), el("span", "muted small", eur(g.valor)));
+      const barra = el("span", "ca-barra");
+      const relleno = el("span");
+      relleno.style.background = g.color;
+      relleno.style.width = `${Math.max(1, g.peso * 100)}%`;
+      barra.append(relleno);
+      li.append(dot, el("span", "ca-leyenda__nombre", g.nombre), el("span", "ca-leyenda__pct", peso(g.peso)), el("span", "muted small ca-leyenda__eur", eur(g.valor)), barra);
       ley.append(li);
     });
     if (!window.Chart) return;
     if (st.grafico) st.grafico.destroy();
     st.grafico = new Chart($("#ca-donut"), {
       type: "doughnut",
-      data: { labels: gs.map((g) => g.nombre), datasets: [{ data: gs.map((g) => g.valor), backgroundColor: gs.map((g) => g.color), borderWidth: 2, borderColor: getComputedStyle(document.documentElement).getPropertyValue("--surface") }] },
+      data: { labels: gs.map((g) => g.nombre), datasets: [{ data: gs.map((g) => g.valor), backgroundColor: gs.map((g) => g.color), borderWidth: 0, spacing: gs.length > 1 ? 3 : 0, borderRadius: 6, hoverOffset: 6 }] },
       options: {
-        maintainAspectRatio: false, cutout: "64%", animation: { duration: 300 },
+        maintainAspectRatio: false, cutout: "76%", layout: { padding: 8 }, animation: { duration: 500, easing: "easeOutCubic" },
         plugins: {
           legend: { display: false },
           tooltip: { callbacks: { label: (c) => `${c.label}: ${peso(gs[c.dataIndex].peso)} · ${eur(c.parsed)}` } },

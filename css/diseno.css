@@ -320,3 +320,91 @@ a { transition: color .2s, opacity .2s; }
   ::-webkit-scrollbar-thumb { background: rgba(118, 118, 128, .35); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
 }
 @media (display-mode: standalone) { body { overscroll-behavior-y: none; } }
+
+
+/* ================= estilo actual (Linear, Vercel, Stripe, Revolut) ================= */
+:root {
+  --font: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  --radius: 22px;
+  --borde-fino: rgba(0, 0, 0, .06);
+  --sombra: 0 0 0 1px var(--borde-fino), 0 1px 2px rgba(0, 0, 0, .04), 0 10px 28px -12px rgba(16, 24, 64, .14);
+  --sombra-hover: 0 0 0 1px rgba(0, 0, 0, .07), 0 2px 4px rgba(0, 0, 0, .04), 0 18px 40px -14px rgba(16, 24, 64, .22);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --borde-fino: rgba(255, 255, 255, .08);
+    --sombra: 0 0 0 1px var(--borde-fino), 0 12px 32px -12px rgba(0, 0, 0, .7);
+    --sombra-hover: 0 0 0 1px rgba(255, 255, 255, .14), 0 18px 40px -12px rgba(0, 0, 0, .8);
+  }
+}
+body { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; letter-spacing: -0.011em; }
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
+  background: radial-gradient(900px 380px at 50% -60px, rgba(35, 59, 151, .11), transparent 70%),
+              radial-gradient(600px 300px at 85% 0, rgba(29, 126, 196, .08), transparent 70%);
+}
+.var__value, .score, .hero__cifra, .ca-kpi strong, .ca-leyenda__pct, .tec-tabla td, .tabla td { font-feature-settings: "tnum", "cv11"; }
+
+/* tarjetas: borde de un píxel + sombra amplia y suave */
+.card, .var, .tabla-wrap { border-radius: var(--radius); box-shadow: var(--sombra); }
+.var, .nemp, .ca-kpi { transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.var:hover, .nemp:hover { transform: translateY(-2px); box-shadow: var(--sombra-hover); }
+.card__title { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; }
+.wrap, main > section { gap: 24px; }
+
+/* encabezados */
+.hero { padding-top: 10px; }
+.hero h1 { font-size: 40px; font-weight: 650; letter-spacing: -0.035em; }
+.hero p { font-size: 16.5px; }
+.hero__eti { font-size: 13px !important; font-weight: 500; letter-spacing: 0 !important; }
+.hero__cifra { font-size: 56px !important; font-weight: 650; letter-spacing: -0.045em !important; }
+@media (max-width: 600px) { .hero h1 { font-size: 30px; } .hero__cifra { font-size: 44px !important; } }
+
+/* botones: principal con relieve sutil; secundarios blancos con borde fino */
+.btn { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--borde-fino), 0 1px 2px rgba(0, 0, 0, .05); font-weight: 500; }
+.btn:hover { background: var(--surface); box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .06); }
+@media (prefers-color-scheme: dark) { .btn { background: #232325; } .btn:hover { background: #2a2a2d; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); } }
+.btn--primary, .btn--primary:hover { background: var(--accent); color: #fff; }
+.btn--primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 1px rgba(29, 126, 196, .9), 0 4px 12px -2px rgba(29, 126, 196, .45); }
+.btn--primary:hover { filter: brightness(1.07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 0 0 1px rgba(29, 126, 196, .9), 0 8px 20px -4px rgba(29, 126, 196, .5); }
+.btn:disabled { opacity: .5; }
+.btn--mini { box-shadow: 0 0 0 1px var(--borde-fino); }
+.pos-borrar { color: var(--rojo); }
+
+/* campos: blancos con borde fino y anillo de foco */
+select, input, textarea { background-color: var(--surface); border: 1px solid rgba(0, 0, 0, .1); box-shadow: 0 1px 2px rgba(0, 0, 0, .03); }
+@media (prefers-color-scheme: dark) { select, input, textarea { background-color: #1c1c1e; border-color: rgba(255, 255, 255, .12); } }
+select:hover, input:hover, textarea:hover { border-color: rgba(0, 0, 0, .18); }
+
+/* píldoras */
+.seg { background: rgba(118, 118, 128, .1); box-shadow: inset 0 0 0 1px var(--borde-fino); }
+.seg__btn { font-weight: 500; }
+
+/* Tu Cartera: cifras en mosaico («bento») encima de la rueda */
+.ca-top:not(.ca-top--an) { grid-template-columns: 1fr; }
+#ca-kpis.card { order: -1; background: none; box-shadow: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+#ca-kpis .ca-kpi { background: var(--surface); border-radius: 18px; padding: 16px 18px; box-shadow: var(--sombra); border: 0; display: grid; gap: 4px; align-content: start; }
+#ca-kpis .ca-kpi:hover { transform: translateY(-2px); box-shadow: var(--sombra-hover); }
+#ca-kpis .ca-kpi strong { font-size: 24px; font-weight: 650; letter-spacing: -0.03em; }
+.ca-rueda__cuerpo { grid-template-columns: 300px 1fr; gap: 36px; align-items: center; }
+.ca-donut { height: 280px; }
+@media (max-width: 720px) { .ca-rueda__cuerpo { grid-template-columns: 1fr; gap: 18px; } .ca-donut { height: 240px; } #ca-kpis.card { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+.ca-leyenda { gap: 14px; }
+.ca-leyenda li { grid-template-columns: 10px 1fr auto auto; grid-template-areas: "p n pct eur" "b b b b"; row-gap: 7px; column-gap: 10px; padding: 0; }
+.ca-leyenda li > .ca-punto { grid-area: p; width: 10px; height: 10px; border-radius: 50%; }
+.ca-leyenda__nombre { grid-area: n; font-weight: 500; }
+.ca-leyenda__pct { grid-area: pct; font-weight: 650; }
+.ca-leyenda__eur { grid-area: eur; min-width: 64px; text-align: right; }
+.ca-barra { grid-area: b; height: 6px; border-radius: 6px; background: rgba(118, 118, 128, .12); overflow: hidden; }
+.ca-barra > span { display: block; height: 100%; border-radius: 6px; transform-origin: left; animation: crecer .7s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes crecer { from { transform: scaleX(0); } }
+
+/* tablas */
+.tec-tabla th { font-size: 11.5px; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: transparent; }
+.tec-tabla tbody tr:hover { background: rgba(35, 59, 151, .035); }
+@media (prefers-color-scheme: dark) { .tec-tabla tbody tr:hover { background: rgba(255, 255, 255, .03); } }
+
+/* cabecera: línea de luz inferior */
+.top__barra { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .08); }
+.subnav { background: rgba(255, 255, 255, .72); }
+@media (prefers-color-scheme: dark) { .subnav { background: rgba(10, 10, 12, .72); } }

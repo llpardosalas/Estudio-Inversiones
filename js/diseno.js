@@ -113,10 +113,11 @@
   function animarNumero(el) {
     if (!el || el.dataset.anima) return;
     el.dataset.anima = "1";
-    let anterior = el.textContent, raf = 0, propio = false;
+    // el observador avisa más tarde (no al momento), así que se distinguen las escrituras propias por su texto
+    let anterior = el.textContent, raf = 0, escrito = null;
     new MutationObserver(() => {
-      if (propio) return;
       const nuevo = el.textContent;
+      if (nuevo === escrito) return;
       const a = formato(anterior), b = formato(nuevo);
       anterior = nuevo;
       if (reducir || !a || !b || a.n === b.n || a.suf.trim() !== b.suf.trim()) return;
@@ -127,9 +128,8 @@
         const k = Math.min(1, (t - t0) / dur);
         const e = 1 - Math.pow(1 - k, 3);
         const v = a.n + (b.n - a.n) * e;
-        propio = true;
-        el.textContent = k < 1 ? `${b.pre}${nf.format(v).replace("-", "−")}${b.suf}` : nuevo;
-        propio = false;
+        escrito = k < 1 ? `${b.pre}${nf.format(v).replace("-", "−")}${b.suf}` : nuevo;
+        el.textContent = escrito;
         if (k < 1) raf = requestAnimationFrame(paso);
       };
       raf = requestAnimationFrame(paso);
