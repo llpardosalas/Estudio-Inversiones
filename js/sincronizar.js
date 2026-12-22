@@ -345,10 +345,17 @@
     $("#sync-ver").addEventListener("change", (e) => { f.elements.token.type = f.elements.pass.type = e.target.checked ? "text" : "password"; });
     f.addEventListener("submit", async (ev) => {
       ev.preventDefault();
-      const repo = f.elements.repo.value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, "");
-      const token = f.elements.token.value.trim();
+      // limpia lo que se cuela al copiar: comillas, acentos graves, espacios, caracteres invisibles, la dirección completa…
+      const repo = f.elements.repo.value
+        .normalize("NFKC")
+        .replace(/[\u200B-\u200D\u2060\uFEFF`'"´‘’“”«»\s]/g, "")
+        .replace(/^(https?:\/\/)?(www\.)?github\.com\//i, "")
+        .replace(/\.git$/i, "")
+        .replace(/^\/+|\/+$/g, "");
+      f.elements.repo.value = repo;
+      const token = f.elements.token.value.replace(/[\u200B-\u200D\u2060\uFEFF`'"\s]/g, "");
       const pass = f.elements.pass.value;
-      if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { pintarEstado("error", "El repositorio debe tener la forma usuario/nombre."); return; }
+      if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { pintarEstado("error", `El repositorio debe tener la forma usuario/nombre (he leído «${repo}»).`); return; }
       if (!token) { pintarEstado("error", "Falta la clave de acceso de GitHub."); return; }
       if (pass.length < 8) { pintarEstado("error", "La contraseña de cifrado debe tener al menos 8 caracteres."); return; }
       guardarJSON(CONFIG, { repo, token, pass });

@@ -2,7 +2,7 @@
    Ficheros de la web y datos: primero la red (siempre lo último) y, si no hay conexión, la copia guardada.
    Librerías del CDN: la copia guardada al momento y se renueva por detrás.
    Nunca guarda llamadas a otras webs (GitHub, Finnhub, Binance…): los datos privados no pasan por aquí. */
-const CACHE = "estudio-v4";
+const CACHE = "estudio-v5";
 const BASE = [
   "./", "index.html", "css/style.css", "css/diseno.css", "js/diseno.js", "manifest.webmanifest", "img/logo.svg", "img/icon-180.png", "img/icon-192.png", "img/icon-512.png",
   "js/sincronizar.js", "js/app.js", "js/tecnico.js", "js/noticias.js", "js/ratios.js", "js/empresas.js", "js/score.js",
