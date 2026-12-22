@@ -242,8 +242,8 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-#macro-indicadores:not([hidden]), #macro-noticias:not([hidden]), #fund-empresas:not([hidden]), #fund-noticias:not([hidden]) { display: grid; gap: 22px; }
-@media (max-width: 720px) { #macro-indicadores:not([hidden]), #macro-noticias:not([hidden]), #fund-empresas:not([hidden]), #fund-noticias:not([hidden]) { gap: 18px; } }
+#macro-indicadores:not([hidden]), #macro-noticias:not([hidden]), #act-cotizaciones:not([hidden]), #act-cuentas:not([hidden]), #fi-datos:not([hidden]) { display: grid; gap: 22px; }
+@media (max-width: 720px) { #macro-indicadores:not([hidden]), #macro-noticias:not([hidden]), #act-cotizaciones:not([hidden]), #act-cuentas:not([hidden]), #fi-datos:not([hidden]) { gap: 18px; } }
 
 
 /* ================= movimiento suave ================= */
@@ -298,7 +298,7 @@ summary { transition: color .2s; }
 .revelar.visto { opacity: 1; transform: none; transition: opacity .55s var(--ease), transform .55s cubic-bezier(.2, .7, .2, 1); }
 
 /* esqueletos de carga en vez de «Cargando…» */
-#bloques:empty, #temas:empty, #noticias:empty, #nemp-lista:empty, #cambios:empty {
+#bloques:empty, #temas:empty, #noticias:empty, #cambios:empty, #ini-kpis:empty, #ini-mueve:empty {
   display: block; min-height: 140px; border-radius: var(--radius);
   background: linear-gradient(100deg, var(--relleno) 30%, rgba(118, 118, 128, .2) 50%, var(--relleno) 70%) 0 0 / 220% 100%;
   animation: brillo 1.3s linear infinite;
@@ -408,3 +408,56 @@ select:hover, input:hover, textarea:hover { border-color: rgba(0, 0, 0, .18); }
 .top__barra { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .08); }
 .subnav { background: rgba(255, 255, 255, .72); }
 @media (prefers-color-scheme: dark) { .subnav { background: rgba(10, 10, 12, .72); } }
+
+/* ================= Inicio ================= */
+.ini-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.ini-kpi {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 4px; align-content: start;
+  background: var(--surface); border-radius: 18px; padding: 16px 18px; box-shadow: var(--sombra);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.ini-kpi:hover { transform: translateY(-2px); box-shadow: var(--sombra-hover); }
+.ini-kpi:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+.ini-kpi strong { font-size: 22px; font-weight: 650; letter-spacing: -0.025em; color: var(--ink); }
+.ini-kpi strong.pos { color: var(--verde); } .ini-kpi strong.neg { color: var(--rojo); }
+.ini-amarillo { color: var(--amarillo) !important; }
+.ini-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.ini-lado { display: grid; gap: 24px; }
+@media (max-width: 900px) { .ini-cols { grid-template-columns: 1fr; } }
+.ini-lista { list-style: none; margin: 0; padding: 0; }
+.ini-fila { display: flex; align-items: center; gap: 12px; padding: 11px 8px; margin: 0 -8px; border-radius: 12px; cursor: pointer; transition: background .2s var(--ease); }
+.ini-fila + .ini-fila { box-shadow: 0 -1px 0 var(--line); }
+.ini-fila:hover, .ini-fila:focus-visible { background: rgba(35, 59, 151, .05); outline: none; }
+.ini-fila:hover + .ini-fila, .ini-fila:focus-visible + .ini-fila { box-shadow: none; }
+.ini-fila > div { flex: 1; min-width: 0; }
+.ini-fila strong { font-weight: 550; }
+.ini-fila::after { content: "›"; color: var(--muted); font-size: 18px; line-height: 1; }
+.ini-der { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#ini-mueve:empty, #ini-kpis:empty { min-height: 120px; }
+
+/* ================= Ficha de un activo ================= */
+.fi-volver { all: unset; cursor: pointer; color: var(--azul); font-weight: 500; font-size: 15px; justify-self: start; padding: 4px 0; }
+.fi-volver:hover { text-decoration: underline; }
+.fi-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-top: -8px; }
+.fi-cab h1 { font-size: 40px; font-weight: 650; letter-spacing: -0.035em; line-height: 1.1; margin: 0; }
+.fi-cab p { margin: 4px 0 0; font-size: 15px; }
+.fi-cab__precio { display: grid; justify-items: end; gap: 2px; }
+.fi-cab__precio #fi-precio { font-size: 32px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.fi-cab__precio #fi-var { font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .fi-cab h1 { font-size: 30px; } .fi-cab__precio { justify-items: start; } .fi-cab__precio #fi-precio { font-size: 26px; } }
+.fi-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; }
+.fi-chip { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--relleno); color: var(--ink); white-space: nowrap; }
+.fi-chip--pos { background: rgba(31, 157, 85, .12); color: var(--verde); }
+.fi-chip--neg { background: rgba(214, 69, 69, .12); color: var(--rojo); }
+.fi-chip--aviso { background: rgba(214, 158, 0, .15); color: var(--amarillo); }
+.fi-chip--azul { background: rgba(29, 126, 196, .12); color: var(--azul); }
+.fi-barra { justify-content: space-between; }
+@media (max-width: 600px) { #fi-pestanas { width: 100%; overflow-x: auto; } #fi-pestanas .seg__btn { flex: 1; padding: 6px 10px; } .fi-barra .btn--primary { width: 100%; justify-content: center; } }
+#fi-grafico .tec-chart { height: min(62vh, 560px); }
+.fi-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.fi-dato { display: grid; gap: 3px; padding: 12px 14px; border-radius: 14px; background: rgba(118, 118, 128, .07); }
+.fi-dato strong { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.fi-senales { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+#fi-analisis .ini-fila::after { content: none; }
+#fi-pestanas .seg__btn { white-space: nowrap; }
+@media (max-width: 600px) { #fi-pestanas { scrollbar-width: none; } #fi-pestanas .seg__btn { flex: 1 0 auto; font-size: 13px; padding: 6px 12px; } }

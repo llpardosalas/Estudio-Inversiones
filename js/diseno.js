@@ -24,12 +24,12 @@
       else if (destino) destino.click();
     });
     const marcar = (modulo) => {
-      const ir = modulo === "cartera-analisis" ? "cartera" : modulo;
+      const ir = modulo === "cartera-analisis" ? "cartera" : modulo === "activo" ? "tecnico" : modulo;
       barra.querySelectorAll("[data-ir]").forEach((x) => x.classList.toggle("is-active", x.dataset.ir === ir));
     };
     document.addEventListener("estudio:modulo", (ev) => marcar(ev.detail));
     const activo = document.querySelector("#modulos .subtab.is-active");
-    marcar(activo ? activo.dataset.modulo : "macro");
+    marcar(activo ? activo.dataset.modulo : "inicio");
   }
 
   // gráficos: letra del sistema, rejilla casi invisible y líneas finas
@@ -63,7 +63,7 @@
     let dentro = false;
     document.addEventListener("click", (ev) => {
       if (dentro) return;
-      const b = ev.target.closest("#modulos [data-modulo], #grupos [data-grupo], #barra-inferior [data-ir], #macro-vistas [data-vista], #fund-vistas [data-vista]");
+      const b = ev.target.closest("#modulos [data-modulo], #grupos [data-grupo], #barra-inferior [data-ir], #macro-vistas [data-vista], #act-vistas [data-vista], #fi-pestanas [data-pestana]");
       if (!b || b.classList.contains("is-active")) return;
       ev.stopImmediatePropagation();
       ev.preventDefault();

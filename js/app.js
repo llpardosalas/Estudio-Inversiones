@@ -469,7 +469,7 @@
 
   // ------------------------------------------------------------ secciones y módulos
   document.addEventListener("estudio:redibujar-macro", () => requestAnimationFrame(() => document.querySelectorAll(".var canvas").forEach(dibujarSpark)));
-  const ultimoDeGrupo = { estudio: "macro", cartera: "cartera" };
+  const ultimoDeGrupo = { estudio: "inicio", cartera: "cartera" };
   $("#modulos").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-modulo]");
     if (!b || b.disabled) return;
@@ -495,8 +495,9 @@
   cargar();
   // abre el módulo indicado en la dirección (#tecnico, #fundamental, #analisis) cuando todos los scripts están listos
   window.addEventListener("DOMContentLoaded", () => {
-    const inicial = location.hash.slice(1) === "diario" ? "analisis" : location.hash.slice(1);
-    const b = inicial && inicial !== "macro" && document.querySelector(`#modulos [data-modulo="${inicial}"]`);
+    const h = location.hash.slice(1);
+    const inicial = h === "diario" ? "analisis" : h === "fundamental" ? "tecnico" : h === "noticias" ? "macro" : h;
+    const b = inicial && inicial !== "inicio" && document.querySelector(`#modulos [data-modulo="${inicial}"]`);
     if (b) b.click();
   });
 })();

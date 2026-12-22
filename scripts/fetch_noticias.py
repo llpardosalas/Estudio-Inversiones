@@ -159,10 +159,26 @@ def clasificar(titulo, region_fuente):
 
 # ---------------------------------------------------------------- noticias por empresa
 ALIAS = {"googl": ["google", "alphabet"], "goog": ["google", "alphabet"], "amzn": ["aws"], "meta": ["facebook", "instagram"],
-         "unh": ["unitedhealth", "optum"]}
+         "unh": ["unitedhealth", "optum"],
+         # índices, ETF, materias primas y cripto: palabras con las que salen en los titulares
+         "sp500": ["s&p 500", "s&p", "wall street"], "ndx": ["nasdaq"], "sx5e": ["euro stoxx", "stoxx 600", "european stocks", "bolsas europeas"],
+         "ibex": ["ibex"], "iwda": ["msci world"], "sxr8": ["s&p 500"], "emim": ["emerging markets", "mercados emergentes"],
+         "oro": ["gold", "oro", "bullion"], "btc": ["bitcoin", "btc"], "eth": ["ethereum", "ether", "eth"]}
+# búsqueda en Google News para lo que no es una empresa (por id); el resto busca por nombre
+BUSQUEDA = {
+    "sp500": ('"S&P 500"', "hl=en-US&gl=US&ceid=US:en"), "ndx": ('"Nasdaq 100" OR Nasdaq stocks', "hl=en-US&gl=US&ceid=US:en"),
+    "sx5e": ('"Euro Stoxx 50" OR "European stocks"', "hl=en-GB&gl=GB&ceid=GB:en"), "ibex": ('"Ibex 35"', "hl=es&gl=ES&ceid=ES:es"),
+    "iwda": ('"MSCI World"', "hl=en-GB&gl=GB&ceid=GB:en"), "sxr8": ('"S&P 500" ETF', "hl=en-US&gl=US&ceid=US:en"),
+    "emim": ('"emerging markets" stocks', "hl=en-US&gl=US&ceid=US:en"), "oro": ('"gold price" OR "gold prices"', "hl=en-US&gl=US&ceid=US:en"),
+    "btc": ("Bitcoin", "hl=en-US&gl=US&ceid=US:en"), "eth": ("Ethereum", "hl=en-US&gl=US&ceid=US:en"),
+}
 
 
-def busqueda_google(nombre, ticker):
+def busqueda_google(nombre, ticker, ident=None):
+    if ident in BUSQUEDA:
+        q, extra = BUSQUEDA[ident]
+        return f"https://news.google.com/rss/search?q={urllib.parse.quote(q + ' when:7d')}&{extra}"
+    nombre = re.sub(r"\s*\(.*?\)", "", nombre).strip()
     base = ticker.split(".")[0].replace("^", "")
     if ticker.endswith(".MC"):
         q, extra = f'"{nombre}" bolsa OR acciones', "hl=es&gl=ES&ceid=ES:es"
@@ -175,14 +191,16 @@ def busqueda_google(nombre, ticker):
 
 def noticias_empresas(leer, ahora):
     with open(ACTIVOS, encoding="utf-8") as fh:
-        activos = [a for a in json.load(fh)["activos"] if a.get("grupo") == "acciones"]
+        activos = json.load(fh)["activos"]  # todos: acciones, índices, ETF, materias primas y cripto
     limite = ahora - timedelta(days=7)
     salida = []
     for a in activos:
         ticker = a["ticker"]
-        claves = {normal(a["nombre"]).split()[0], normal(ticker.split(".")[0])} | {normal(x) for x in ALIAS.get(a["id"], []) + a.get("alias", [])}
+        claves = {normal(re.sub(r"\s*\(.*?\)", "", a["nombre"])).split()[0], normal(ticker.split(".")[0].split("-")[0].replace("^", ""))} | {normal(x) for x in ALIAS.get(a["id"], []) + a.get("alias", [])}
+        if a.get("grupo") in ("indices", "etf"):
+            claves = {normal(x) for x in ALIAS.get(a["id"], []) + a.get("alias", [])} or claves  # "ishares" o "^gspc" no salen en titulares
         urls = [("Yahoo Finance", f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={urllib.parse.quote(ticker)}&region=US&lang=en-US"),
-                (None, busqueda_google(a["nombre"], ticker))]
+                (None, busqueda_google(a["nombre"], ticker, a["id"]))]
         items, errores, vistos = [], [], set()
         for medio_def, url in urls:
             try:

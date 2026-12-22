@@ -31,7 +31,16 @@ try:
         pg.on("pageerror", lambda e: resultado["errores"].append(f"pageerror: {e}"))
         pg.on("console", lambda m: resultado["errores"].append(f"console: {m.text}") if m.type == "error" else None)
         pg.goto("http://localhost:8765/index.html")
-        pg.wait_for_timeout(2500)
+        pg.wait_for_timeout(3000)
+        # Inicio (portada)
+        resultado["comprobaciones"]["inicio"] = {
+            "kpis": pg.locator("#ini-kpis .ini-kpi").count(),
+            "se_mueve": pg.locator("#ini-mueve .ini-fila").count(),
+            "temas": pg.locator("#ini-temas .ini-fila").count(),
+        }
+        captura(pg, "inicio")
+        pg.click("#modulos [data-modulo=macro]")
+        pg.wait_for_timeout(1200)
         resultado["comprobaciones"]["macro_tarjetas"] = pg.locator(".var").count()
         print("macro tarjetas:", resultado["comprobaciones"]["macro_tarjetas"], flush=True)
         captura(pg, "macro")
@@ -44,6 +53,8 @@ try:
 
         pg.locator(".tec-tabla tbody tr").first.click()
         pg.wait_for_timeout(2500)
+        resultado["comprobaciones"]["ficha_visible"] = pg.is_visible("#modulo-activo")
+        resultado["comprobaciones"]["ficha_titulo"] = pg.text_content("#tec-titulo")
         resultado["comprobaciones"]["lightweight_cargada"] = pg.evaluate("!!window.LightweightCharts")
         resultado["comprobaciones"]["canvas_grafico"] = pg.locator("#tec-chart canvas").count()
         captura(pg, "tecnico_grafico")
@@ -69,29 +80,43 @@ try:
             "Object.keys(localStorage).filter(k=>k.startsWith('estudio.dibujos')).map(k=>JSON.parse(localStorage[k]).length)")
         captura(pg, "tecnico_dibujo_macd")
 
-        pg.keyboard.press("Escape")
-        pg.wait_for_timeout(300)
-        pg.click("[data-modulo=fundamental]")
+        # pestañas de la ficha: noticias y mis análisis
+        pg.click("#fi-pestanas [data-pestana=noticias]")
+        pg.wait_for_timeout(2000)
+        resultado["comprobaciones"]["ficha_noticias"] = pg.locator("#fi-noticias .noticias li").count()
+        captura(pg, "ficha_noticias")
+        pg.click("#fi-pestanas [data-pestana=datos]")
+        pg.wait_for_timeout(800)
+        resultado["comprobaciones"]["ficha_datos"] = pg.locator("#fi-datos .fi-dato").count()
+
+        # Activos → cuentas de empresas → ficha en «Datos»
+        pg.click("#fi-volver")
+        pg.wait_for_timeout(800)
+        pg.click("#act-vistas [data-vista=cuentas]")
         pg.wait_for_selector("#emp-tabla tbody tr", timeout=20000)
         pg.wait_for_timeout(800)
         resultado["comprobaciones"]["empresas_filas"] = pg.locator("#emp-tabla tbody tr").count()
         captura(pg, "empresas_tabla", full_page=False)
         pg.locator("#emp-tabla tbody tr").first.click()
-        pg.wait_for_timeout(1500)
+        pg.wait_for_timeout(2500)
         resultado["comprobaciones"]["empresa_resumen"] = pg.text_content(".emp-frase")
         captura(pg, "empresa_ficha", full_page=False)
-        pg.keyboard.press("Escape")
-        pg.wait_for_timeout(300)
-        # Fundamental → noticias de las empresas guardadas
-        pg.click("#fund-vistas [data-vista=noticias]")
-        pg.wait_for_selector("#nemp-lista .nemp", timeout=15000)
-        pg.wait_for_timeout(500)
-        resultado["comprobaciones"]["noticias_empresas"] = {
-            "empresas": pg.locator("#nemp-lista .nemp").count(),
-            "titulares": pg.locator("#nemp-lista .noticias li").count(),
-            "estado": pg.text_content("#nemp-estado"),
+        pg.click("#fi-pestanas [data-pestana=noticias]")
+        pg.wait_for_timeout(1500)
+        resultado["comprobaciones"]["empresa_noticias"] = pg.locator("#fi-noticias .noticias li").count()
+        # nuevo análisis desde la ficha: activo, resumen automático e imagen del gráfico
+        pg.click("#fi-pestanas [data-pestana=grafico]")
+        pg.wait_for_timeout(2500)
+        pg.click("#fi-nuevo")
+        pg.wait_for_timeout(2500)
+        resultado["comprobaciones"]["ficha_nuevo_analisis"] = {
+            "activo": pg.input_value("#an-form select[name=activo]"),
+            "resumen": "Resumen automático" in pg.eval_on_selector("#an-form textarea[name=contexto]", "t => t.value"),
+            "imagen": "<img" in pg.eval_on_selector("#an-form textarea[name=contexto]", "t => t.value"),
         }
-        captura(pg, "fundamental_noticias", full_page=False)
+        captura(pg, "ficha_nuevo_analisis")
+        pg.click("#an-cancelar")
+        pg.wait_for_timeout(500)
 
         # Macro → noticias macroeconómicas y microeconómicas
         pg.click("#modulos [data-modulo=macro]")

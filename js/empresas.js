@@ -12,14 +12,6 @@
   const milM = (x) => (ok(x) ? nf(1).format(x / 1e9) : "—");
   const st = { lista: null, fichas: {}, cargando: null, grafico: null };
 
-  // ------------------------------------------------------------ vistas Empresas / Noticias
-  $("#fund-vistas").addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-vista]");
-    if (!b) return;
-    document.querySelectorAll("#fund-vistas .seg__btn").forEach((x) => x.classList.toggle("is-active", x === b));
-    $("#fund-empresas").hidden = b.dataset.vista !== "empresas";
-    $("#fund-noticias").hidden = b.dataset.vista !== "noticias";
-  });
 
   // ------------------------------------------------------------ carga
   async function cargar() {
@@ -104,14 +96,18 @@
   $("#emp-estado").addEventListener("click", () => { const e = $("#emp-errores"); if (e.childElementCount) e.hidden = !e.hidden; });
 
   // ------------------------------------------------------------ ficha
+  // abrir una empresa = abrir su ficha de activo en el apartado «Datos»
   function abrir(id) {
+    if (window.EstudioFicha) window.EstudioFicha.abrir(id, "datos");
+  }
+
+  // pinta el análisis de las cuentas de una empresa dentro de un contenedor (lo usa la ficha)
+  function pintar(id, c) {
     const x = st.fichas[id];
-    if (!x) return;
+    if (!x) return false;
     const { f, ratios: r, diag } = x;
-    $("#emp-titulo").textContent = f.nombre;
-    $("#emp-sub").textContent = [f.ticker, f.sector, f.industria, f.pais, `cifras en ${f.moneda_cuentas || f.moneda}`, `ejercicios ${r.desde}-${r.hasta}`].filter(Boolean).join(" · ");
-    const c = $("#emp-cuerpo");
     c.replaceChildren();
+    c.append(el("p", "muted small", [f.sector, f.industria, f.pais, `cifras en ${f.moneda_cuentas || f.moneda}`, `ejercicios ${r.desde}-${r.hasta}`].filter(Boolean).join(" · ")));
 
     const cab = el("div", "emp-resumen");
     cab.append(el("p", "emp-frase", diag.resumen));
@@ -119,13 +115,10 @@
     [["Calidad", diag.notas.calidad], ["Solidez", diag.notas.solidez], ["Valoración", diag.notas.valoracion]].forEach(([k, v]) => chips.append(el("span", `chip ${claseNota(v)}`, `${k}: ${v}`)));
     cab.append(chips);
     const acc = el("div", "acciones");
-    const b1 = el("button", "btn btn--primary", "Hacer Investment Score");
+    const b1 = el("button", "btn", "Hacer Investment Score");
     b1.type = "button";
-    b1.addEventListener("click", () => { $("#emp-detalle").close(); window.EstudioAnalisis && window.EstudioAnalisis.nuevo(`tec:${id}`); });
-    const b2 = el("button", "btn", "Ver cotización");
-    b2.type = "button";
-    b2.addEventListener("click", async () => { $("#emp-detalle").close(); await window.EstudioTecnico.cargar(); window.EstudioTecnico.abrir(id); });
-    acc.append(b1, b2);
+    b1.addEventListener("click", () => window.EstudioFicha && window.EstudioFicha.nuevoAnalisis(id));
+    acc.append(b1);
     cab.append(acc);
     c.append(cab);
 
@@ -184,9 +177,8 @@
     c.append(el("h4", "emp-h4", "Ratios actuales"), t2);
     c.append(el("p", "muted small", `Fuente: ${f.fuente}. ROIC = EBIT × (1 − impuestos) / (patrimonio + deuda − caja). Las referencias (por ejemplo, deuda neta / EBITDA por debajo de 2,5 veces) son orientativas y no tienen en cuenta el sector. Herramienta de estudio, no asesoramiento.`));
 
-    const dlg = $("#emp-detalle");
-    if (!dlg.open) dlg.showModal();
     dibujar(r, f);
+    return true;
   }
 
   function dibujar(r, f) {
@@ -213,7 +205,6 @@
     });
   }
 
-  $("#emp-cerrar").addEventListener("click", () => $("#emp-detalle").close());
   document.addEventListener("estudio:modulo", (ev) => { if (ev.detail === "fundamental") cargar(); });
-  window.EstudioEmpresas = { cargar, abrir, ficha: (id) => st.fichas[id] };
+  window.EstudioEmpresas = { cargar, abrir, pintar, ficha: (id) => st.fichas[id] };
 })();

@@ -37,10 +37,10 @@
     </div>
     <div class="subnav">
       <nav class="subtabs" id="modulos" data-grupo="estudio" aria-label="Apartados">
-        <button class="subtab is-active" data-grupo="estudio" data-modulo="macro">Macro</button>
-        <button class="subtab" data-grupo="estudio" data-modulo="tecnico">Técnico</button>
-        <button class="subtab" data-grupo="estudio" data-modulo="fundamental">Fundamental</button>
-        <button class="subtab" data-grupo="estudio" data-modulo="analisis">Mis análisis</button>
+        <button class="subtab is-active" data-grupo="estudio" data-modulo="inicio">Inicio</button>
+    <button class="subtab" data-grupo="estudio" data-modulo="macro">Mercado</button>
+        <button class="subtab" data-grupo="estudio" data-modulo="tecnico">Activos</button>
+            <button class="subtab" data-grupo="estudio" data-modulo="analisis">Mis análisis</button>
         <button class="subtab" data-grupo="cartera" data-modulo="cartera">Posiciones</button>
         <button class="subtab" data-grupo="cartera" data-modulo="cartera-analisis">Análisis de cartera</button>
       </nav>
@@ -49,8 +49,29 @@
 
   <main class="wrap">
     <!-- ================= MÓDULO MACRO ================= -->
-    <section id="modulo-macro">
-      <header class="hero"><h1>Macro</h1><p>Cómo está la economía de EE. UU., Europa y el mundo, y lo que cuentan los medios.</p></header>
+    <section id="modulo-inicio">
+      <header class="hero"><h1 id="ini-saludo">Hola</h1><p id="ini-sub">Lo importante de hoy en el mercado y en tus activos.</p></header>
+      <div class="ini-kpis" id="ini-kpis"></div>
+      <div class="ini-cols">
+        <article class="card">
+          <div class="card__head"><h2 class="card__title">Lo que se mueve en tus activos</h2><button class="btn btn--mini" type="button" id="ini-ver-activos">Ver todos</button></div>
+          <ul class="ini-lista" id="ini-mueve"></ul>
+        </article>
+        <div class="ini-lado">
+          <article class="card">
+            <div class="card__head"><h2 class="card__title">Temas del día</h2><button class="btn btn--mini" type="button" id="ini-ver-noticias">Noticias</button></div>
+            <ul class="ini-lista" id="ini-temas"></ul>
+          </article>
+          <article class="card">
+            <div class="card__head"><h2 class="card__title">Análisis para revisar</h2><button class="btn btn--mini" type="button" id="ini-ver-analisis">Mis análisis</button></div>
+            <ul class="ini-lista" id="ini-revisar"></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="modulo-macro" hidden>
+      <header class="hero"><h1>Mercado</h1><p>Cómo está la economía de EE. UU., Europa y el mundo, y lo que cuentan los medios.</p></header>
       <div class="toolbar">
         <div class="seg" id="macro-vistas" aria-label="Vista">
           <button class="seg__btn is-active" type="button" data-vista="indicadores">Indicadores</button>
@@ -139,44 +160,87 @@
 
     <!-- ================= TÉCNICO ================= -->
     <section id="modulo-tecnico" hidden>
-      <header class="hero"><h1>Técnico</h1><p>Tendencia, momento y señales de tus activos.</p></header>
+      <header class="hero"><h1>Activos</h1><p>Pulsa uno para ver todo junto: gráfico, datos, noticias y tus análisis.</p></header>
       <div class="toolbar">
-        <p class="muted small">Pulsa un activo para abrir su gráfico. Cotizaciones diarias de Yahoo Finance (cierre del día anterior).</p>
-        <button class="estado" id="tec-estado" type="button">Cargando…</button>
-      </div>
-      <div id="tec-errores" class="errores" hidden></div>
-      <div id="tec-grupos"></div>
-    </section>
-
-    <!-- ================= FUNDAMENTAL ================= -->
-    <section id="modulo-fundamental" hidden>
-      <header class="hero"><h1>Fundamental</h1><p>Las cuentas de tus empresas y sus últimas noticias.</p></header>
-      <div class="toolbar">
-        <div class="seg" id="fund-vistas">
-          <button class="seg__btn is-active" data-vista="empresas">Empresas</button>
-          <button class="seg__btn" data-vista="noticias">Noticias</button>
+        <div class="seg" id="act-vistas" aria-label="Vista">
+          <button class="seg__btn is-active" type="button" data-vista="cotizaciones">Cotizaciones</button>
+          <button class="seg__btn" type="button" data-vista="cuentas">Cuentas de empresas</button>
         </div>
       </div>
-
-      <div id="fund-empresas">
+      <div id="act-cotizaciones">
         <div class="toolbar">
-          <p class="muted small">Ratios calculados con las cuentas anuales (Yahoo Finance, últimos 4-5 ejercicios). Pulsa una empresa para ver su análisis.</p>
+          <p class="muted small">Cotizaciones diarias de Yahoo Finance (cierre del día anterior).</p>
+          <button class="estado" id="tec-estado" type="button">Cargando…</button>
+        </div>
+        <div id="tec-errores" class="errores" hidden></div>
+        <div id="tec-grupos"></div>
+      </div>
+      <div id="act-cuentas" hidden>
+        <div class="toolbar">
+          <p class="muted small">Ratios calculados con las cuentas anuales (Yahoo Finance, últimos 4-5 ejercicios). Pulsa una empresa para abrir su ficha.</p>
           <button class="estado" id="emp-estado" type="button">Cargando…</button>
         </div>
         <div id="emp-errores" class="errores" hidden></div>
         <div class="tabla-wrap"><table class="tec-tabla emp-tabla" id="emp-tabla"></table></div>
-        <p class="muted small">Para añadir una empresa: en GitHub, pestaña Actions → «Añadir empresa» → Run workflow, y escribe su ticker de Yahoo (por ejemplo ITX.MC para Inditex). En unos minutos aparece aquí y en Técnico.</p>
+        <p class="muted small">Para añadir una empresa: en GitHub, pestaña Actions → «Añadir empresa» → Run workflow, y escribe su ticker de Yahoo (por ejemplo ITX.MC para Inditex). En unos minutos aparece aquí, con su gráfico y sus noticias.</p>
       </div>
 
-      <div id="fund-noticias" hidden>
-        <div class="toolbar">
-          <select id="nemp-empresa" aria-label="Empresa"><option value="">Todas mis empresas</option></select>
-          <button class="estado" id="nemp-estado" type="button">Cargando…</button>
-        </div>
-        <div id="nemp-lista"></div>
-        <p class="muted small">Titulares de los últimos 7 días de las empresas guardadas (Yahoo Finance y Google News), primero los que nombran a la empresa. Al añadir una empresa con «Añadir empresa», sus noticias aparecen en la siguiente actualización. Las noticias generales de mercado están en Macro → Noticias.</p>
-      </div>
     </section>
+
+    <!-- ================= FICHA DE UN ACTIVO ================= -->
+    <section id="modulo-activo" hidden>
+      <button class="fi-volver" id="fi-volver" type="button">‹ Activos</button>
+      <header class="fi-cab">
+        <div class="fi-cab__nombre"><h1 id="tec-titulo"></h1><p class="muted" id="tec-sub"></p></div>
+        <div class="fi-cab__precio"><span id="fi-precio"></span><span id="fi-var"></span></div>
+      </header>
+      <div class="fi-chips" id="fi-chips"></div>
+      <div class="toolbar fi-barra">
+        <div class="seg" id="fi-pestanas" aria-label="Apartados del activo">
+          <button class="seg__btn is-active" type="button" data-pestana="grafico">Gráfico</button>
+          <button class="seg__btn" type="button" data-pestana="datos">Datos</button>
+          <button class="seg__btn" type="button" data-pestana="noticias">Noticias</button>
+          <button class="seg__btn" type="button" data-pestana="analisis">Mis análisis</button>
+        </div>
+        <button class="btn btn--primary" id="fi-nuevo" type="button">+ Nuevo análisis</button>
+      </div>
+      <article class="card fi-panel" id="fi-grafico">
+        <div class="tec-barra">
+          <div class="seg" id="tec-periodos">
+            <button class="seg__btn" data-periodo="6M">6M</button>
+            <button class="seg__btn is-active" data-periodo="1A">1A</button>
+            <button class="seg__btn" data-periodo="3A">3A</button>
+            <button class="seg__btn" data-periodo="MAX">Máx.</button>
+          </div>
+          <div class="seg" id="tec-tipo">
+            <button class="seg__btn is-active" data-tipo="velas">Velas</button>
+            <button class="seg__btn" data-tipo="linea">Línea</button>
+          </div>
+          <details class="tec-ind">
+            <summary class="btn">Indicadores</summary>
+            <div class="tec-ind__panel" id="tec-indicadores"></div>
+          </details>
+          <div class="seg tec-herr" id="tec-herramientas" aria-label="Dibujo">
+            <button class="seg__btn is-active" data-herr="mover" title="Mover y hacer zoom">✋ Mover</button>
+            <button class="seg__btn" data-herr="linea" title="Dibujar una línea">╱ Línea</button>
+            <button class="seg__btn" data-herr="rect" title="Dibujar un rectángulo">▭ Rectángulo</button>
+          </div>
+          <div class="acciones">
+            <button class="btn" id="tec-deshacer" type="button" title="Quitar el último dibujo">↶ Deshacer</button>
+            <button class="btn" id="tec-borrar" type="button">Borrar dibujos</button>
+          </div>
+        </div>
+        <div class="tec-chart" id="tec-chart-wrap">
+          <div id="tec-chart"></div>
+          <canvas id="tec-dibujo"></canvas>
+        </div>
+        <ul class="tec-senales" id="tec-senales"></ul>
+      </article>
+      <div class="fi-panel" id="fi-datos" hidden></div>
+      <article class="card fi-panel" id="fi-noticias" hidden></article>
+      <article class="card fi-panel" id="fi-analisis" hidden></article>
+    </section>
+
 
     <!-- ================= TU CARTERA · POSICIONES ================= -->
     <section id="modulo-cartera" hidden>
@@ -375,9 +439,9 @@
   </main>
 
   <nav class="barra-inferior" id="barra-inferior" aria-label="Apartados">
-    <button type="button" data-ir="macro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Macro</button>
-    <button type="button" data-ir="tecnico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M8 8h-2v6h2M16 6v14M16 10h2v5h-2"/></svg>Técnico</button>
-    <button type="button" data-ir="fundamental"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Fundamental</button>
+    <button type="button" data-ir="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Inicio</button>
+    <button type="button" data-ir="macro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Mercado</button>
+    <button type="button" data-ir="tecnico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15l3-3 2 2 5-5"/></svg>Activos</button>
     <button type="button" data-ir="analisis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg>Análisis</button>
     <button type="button" data-ir="cartera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Cartera</button>
   </nav>
@@ -412,45 +476,6 @@
   </dialog>
 
   <!-- ================= DETALLE TÉCNICO ================= -->
-  <dialog id="tec-detalle" class="detalle detalle--tec">
-    <div class="detalle__head">
-      <div>
-        <h2 id="tec-titulo"></h2>
-        <p class="muted small" id="tec-sub"></p>
-      </div>
-      <button class="btn btn--icon" id="tec-cerrar" aria-label="Cerrar">✕</button>
-    </div>
-    <div class="tec-barra">
-      <div class="seg" id="tec-periodos">
-        <button class="seg__btn" data-periodo="6M">6M</button>
-        <button class="seg__btn is-active" data-periodo="1A">1A</button>
-        <button class="seg__btn" data-periodo="3A">3A</button>
-        <button class="seg__btn" data-periodo="MAX">Máx.</button>
-      </div>
-      <div class="seg" id="tec-tipo">
-        <button class="seg__btn is-active" data-tipo="velas">Velas</button>
-        <button class="seg__btn" data-tipo="linea">Línea</button>
-      </div>
-      <details class="tec-ind">
-        <summary class="btn">Indicadores</summary>
-        <div class="tec-ind__panel" id="tec-indicadores"></div>
-      </details>
-      <div class="seg tec-herr" id="tec-herramientas" aria-label="Dibujo">
-        <button class="seg__btn is-active" data-herr="mover" title="Mover y hacer zoom">✋ Mover</button>
-        <button class="seg__btn" data-herr="linea" title="Dibujar una línea">╱ Línea</button>
-        <button class="seg__btn" data-herr="rect" title="Dibujar un rectángulo">▭ Rectángulo</button>
-      </div>
-      <div class="acciones">
-        <button class="btn" id="tec-deshacer" type="button" title="Quitar el último dibujo">↶ Deshacer</button>
-        <button class="btn" id="tec-borrar" type="button">Borrar dibujos</button>
-      </div>
-    </div>
-    <div class="tec-chart" id="tec-chart-wrap">
-      <div id="tec-chart"></div>
-      <canvas id="tec-dibujo"></canvas>
-    </div>
-    <ul class="tec-senales" id="tec-senales"></ul>
-  </dialog>
 
   <!-- ================= POSICIÓN ================= -->
   <dialog id="pos-dialogo" class="detalle">
@@ -563,16 +588,6 @@
   </dialog>
 
   <!-- ================= FICHA DE EMPRESA ================= -->
-  <dialog id="emp-detalle" class="detalle detalle--tec">
-    <div class="detalle__head">
-      <div>
-        <h2 id="emp-titulo"></h2>
-        <p class="muted small" id="emp-sub"></p>
-      </div>
-      <button class="btn btn--icon" id="emp-cerrar" aria-label="Cerrar">✕</button>
-    </div>
-    <div id="emp-cuerpo"></div>
-  </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
   <script src="js/app.js"></script>
@@ -585,6 +600,8 @@
   <script src="js/analisis.js"></script>
   <script src="js/cartera.js"></script>
   <script src="js/cartera-analisis.js"></script>
+  <script src="js/ficha.js"></script>
+  <script src="js/inicio.js"></script>
   <script src="js/diseno.js"></script>
 </body>
 </html>

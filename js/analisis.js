@@ -282,7 +282,7 @@
     } else if (x.resultado) boton("Deshacer evaluación", () => marcar(x.id, null));
     boton("Editar", () => abrirEditor(x));
     boton("Exportar PDF", () => exportarPDF(x));
-    if (x.activo && x.activo.startsWith("tec:")) boton("Ver gráfico", async () => { await window.EstudioTecnico.cargar(); window.EstudioTecnico.abrir(x.activo.slice(4)); });
+    if (x.activo && x.activo.startsWith("tec:")) boton("Ver ficha del activo", () => window.EstudioFicha && window.EstudioFicha.abrir(x.activo.slice(4)));
     if (x.activo && x.activo.startsWith("macro:") && window.Estudio && window.Estudio.porId[x.activo.slice(6)]) boton("Ver gráfico", () => window.Estudio.abrirDetalle(x.activo.slice(6)));
     let confirmar = null;
     boton("Borrar", (ev) => {
@@ -441,6 +441,15 @@ ${x.prediccion ? `<div class="hipo"><b>Hipótesis:</b> ${esc(x.prediccion)}<br>C
 
   // abrir un análisis nuevo ya preparado para un activo (lo usan las fichas de empresa)
   window.EstudioAnalisis = {
+    leer,
+    async editar(id) {
+      const x = leer().find((a) => a.id === id);
+      if (!x) return;
+      const tab = document.querySelector('#modulos [data-modulo="analisis"]');
+      if (tab) tab.click();
+      if (window.EstudioTecnico) await window.EstudioTecnico.cargar();
+      abrirEditor(x);
+    },
     async nuevo(activo) {
       const tab = document.querySelector('#modulos [data-modulo="analisis"]');
       if (tab) tab.click();

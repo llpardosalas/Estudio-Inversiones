@@ -165,75 +165,39 @@
   $("#not-mas").addEventListener("click", () => { st.mostrar += POR_PAGINA; pintarLista(); });
   $("#not-estado").addEventListener("click", () => { const b = $("#not-fuentes-estado"); if (b.childElementCount) b.hidden = !b.hidden; });
 
-  // ------------------------------------------------------------ Fundamental → Noticias de mis empresas
-  async function cargarEmpresas() {
-    if (st.emp || st.empCargando) return st.empCargando;
-    st.empCargando = (async () => {
-      try {
-        const r = await fetch("data/noticias/empresas.json", { cache: "no-cache" });
-        if (!r.ok) throw new Error(r.status);
-        st.emp = await r.json();
-        const sel = $("#nemp-empresa");
-        st.emp.empresas.forEach((e) => sel.append(new Option(`${e.nombre} (${e.ticker})`, e.id)));
-        const con = st.emp.empresas.filter((e) => e.noticias.length).length;
-        $("#nemp-estado").textContent = `Actualizado ${fechaCorta(st.emp.actualizado)} · ${con}/${st.emp.empresas.length} empresas con noticias`;
-        pintarEmpresas();
-      } catch (e) {
-        st.empCargando = null;
-        $("#nemp-estado").textContent = "Sin noticias todavía";
-        $("#nemp-lista").replaceChildren(el("p", "muted", "Las noticias de las empresas se generan con la tarea de GitHub."));
-      }
-    })();
+  // ------------------------------------------------------------ noticias de cada activo (las pinta la ficha)
+  async function cargarActivos() {
+    if (st.emp) return st.emp;
+    if (!st.empCargando) {
+      st.empCargando = fetch("data/noticias/empresas.json", { cache: "no-cache" })
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then((d) => (st.emp = d))
+        .catch(() => { st.empCargando = null; return null; });
+    }
     return st.empCargando;
   }
-
+  async function deActivo(id) {
+    const d = await cargarActivos();
+    if (!d) return null;
+    return { actualizado: d.actualizado, ...(d.empresas.find((e) => e.id === id) || { noticias: [] }) };
+  }
   function listaNoticias(items) {
     const ul = el("ul", "noticias");
     items.forEach((n) => {
       const li = el("li");
       li.append(el("span", "hora", hace(n.fecha)));
       const cuerpo = el("div");
-      cuerpo.append(enlace(n), el("div", "medio", n.medio || ""));
+      cuerpo.append(enlace(n), el("div", "medio", n.medio || n.fuente || ""));
       li.append(cuerpo);
       ul.append(li);
     });
     return ul;
   }
 
-  function pintarEmpresas() {
-    const cont = $("#nemp-lista");
-    cont.replaceChildren();
-    const lista = st.emp.empresas.filter((e) => !st.empresa || e.id === st.empresa);
-    lista.forEach((e) => {
-      const card = el("article", "card nemp");
-      const head = el("div", "card__head");
-      const h = el("h2", "card__title", e.nombre);
-      h.append(el("span", "ticker", e.ticker));
-      head.append(h, el("span", "muted small", e.noticias.length ? `${e.noticias.length} titulares · 7 días` : ""));
-      card.append(head);
-      if (!e.noticias.length) {
-        card.append(el("p", "muted small", e.error ? `No se pudieron leer sus noticias (${e.error}).` : "Sin titulares en los últimos 7 días."));
-      } else {
-        const visibles = st.empresa ? e.noticias : e.noticias.slice(0, 4);
-        card.append(listaNoticias(visibles));
-        if (visibles.length < e.noticias.length) {
-          const b = el("button", "btn btn--mini", `Ver las ${e.noticias.length}`);
-          b.type = "button";
-          b.addEventListener("click", () => { $("#nemp-empresa").value = e.id; st.empresa = e.id; pintarEmpresas(); });
-          card.append(b);
-        }
-      }
-      cont.append(card);
-    });
-  }
-
-  $("#nemp-empresa").addEventListener("change", (e) => { st.empresa = e.target.value; if (st.emp) pintarEmpresas(); });
-  $("#fund-vistas").addEventListener("click", (ev) => { const b = ev.target.closest("[data-vista]"); if (b && b.dataset.vista === "noticias") cargarEmpresas(); });
-
   // ------------------------------------------------------------ enlaces directos (#noticias)
   window.addEventListener("DOMContentLoaded", () => { if (location.hash === "#noticias") mostrarVista("noticias"); });
   document.addEventListener("estudio:modulo", (ev) => {
     if (ev.detail === "macro" && !$("#macro-noticias").hidden) history.replaceState(null, "", "#noticias");
   });
-  window.EstudioNoticias = { cargar, cargarEmpresas, mostrarVista };
+  window.EstudioNoticias = { cargar, mostrarVista, deActivo, cargarActivos, listaNoticias, hace, datos: () => st.datos };
 })();

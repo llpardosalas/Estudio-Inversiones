@@ -296,6 +296,14 @@
     });
   }
 
+  // activo de la pestaña Activos que corresponde a una posición (por ticker; en cripto, BTC → BTC-EUR)
+  function activoTecnico(p) {
+    const d = window.EstudioTecnico && window.EstudioTecnico.datos();
+    if (!d || !p.ticker) return null;
+    const t = p.ticker.toUpperCase();
+    return d.activos.find((a) => { const at = (a.ticker || "").toUpperCase(); return at === t || at === `${criptoSimbolo(t)}-EUR`; }) || null;
+  }
+
   const COLS = [
     ["nombre", "Activo", (f) => f.p.nombre.toLowerCase()],
     ["clase", "Clase", (f) => `${f.claseNombre} ${f.subNombre}`],
@@ -383,6 +391,13 @@
       tr.append(tdG);
       tr.append(el("td", f.hoy >= 0 ? "pos" : f.hoy < 0 ? "neg" : "", pct(f.hoy, 2)));
       const tdA = el("td", "ca-acc");
+      const tec = activoTecnico(f.p);
+      if (tec && window.EstudioFicha) {
+        const bf = el("button", "btn btn--mini", "Ficha");
+        bf.type = "button";
+        bf.addEventListener("click", (e) => { e.stopPropagation(); window.EstudioFicha.abrir(tec.id); });
+        tdA.append(bf);
+      }
       [["venta", "Vender"], ["traspaso", "Traspasar"]].forEach(([tipo, txt]) => {
         const b = el("button", "btn btn--mini", txt);
         b.type = "button";

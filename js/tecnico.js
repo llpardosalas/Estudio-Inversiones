@@ -123,7 +123,7 @@
     cv.dataset.id = a.id;
     tdS.append(cv);
     tr.append(tdS);
-    tr.addEventListener("click", () => abrir(a.id));
+    tr.addEventListener("click", () => (window.EstudioFicha ? window.EstudioFicha.abrir(a.id) : abrir(a.id)));
     return tr;
   }
 
@@ -191,14 +191,10 @@
     const a = st.datos.activos.find((x) => x.id === id);
     if (!a || a.estado === "error") return;
     st.id = id;
-    $("#tec-titulo").textContent = a.nombre;
-    const extra = [a.ticker, a.moneda !== "pts" ? a.moneda : null, a.isin, a.sector, a.nota].filter(Boolean).join(" · ");
-    $("#tec-sub").textContent = `${extra} · cierre del ${a.fecha}`;
+    // el título y el subtítulo los pone la ficha del activo (js/ficha.js)
     const ul = $("#tec-senales");
     ul.replaceChildren();
     (a.senales || []).forEach((s) => ul.append(el("li", null, s)));
-    const dlg = $("#tec-detalle");
-    if (!dlg.open) dlg.showModal();
     try {
       if (!st.cache[id]) {
         const r = await fetch(`data/tecnico/${id}.json`, { cache: "no-cache" });
@@ -463,8 +459,12 @@
     prefs.tipo = b.dataset.tipo; guardarPrefs(); marcarSeg("#tec-tipo", "tipo", prefs.tipo);
     if (st.serie) construir();
   });
-  $("#tec-cerrar").addEventListener("click", () => $("#tec-detalle").close());
-  $("#tec-detalle").addEventListener("close", () => { elegirHerramienta("mover"); if (st.chart) { st.chart.remove(); st.chart = null; } });
+  // al salir de la ficha se libera el gráfico
+  function cerrar() { elegirHerramienta("mover"); if (st.chart) { st.chart.remove(); st.chart = null; } }
+  // imagen del gráfico (para ponerla en un análisis nuevo)
+  function captura() {
+    try { return st.chart ? st.chart.takeScreenshot().toDataURL("image/jpeg", 0.85) : null; } catch (e) { return null; }
+  }
   $("#tec-estado").addEventListener("click", () => { const e = $("#tec-errores"); if (e.childElementCount) e.hidden = !e.hidden; });
   new ResizeObserver(() => { if (st.chart) { ajustarLienzo(); dibujar(); } }).observe($("#tec-chart-wrap"));
   window.addEventListener("resize", () => { if (st.datos) document.querySelectorAll(".tec-tabla canvas").forEach(spark); });
@@ -473,5 +473,5 @@
   marcarSeg("#tec-periodos", "periodo", prefs.periodo);
   marcarSeg("#tec-tipo", "tipo", prefs.tipo);
   document.addEventListener("estudio:modulo", (ev) => { if (ev.detail === "tecnico") cargar(); });
-  window.EstudioTecnico = { abrir, cargar, datos: () => st.datos };
+  window.EstudioTecnico = { abrir, cargar, cerrar, captura, datos: () => st.datos, actual: () => st.id };
 })();
